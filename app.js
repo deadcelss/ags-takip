@@ -196,7 +196,7 @@ function vBugun(){
     <a class="btn ghost wide" href="#plan">${ic("cal")} Çalışma planını görüntüle</a>
    </div>
    <div class="panel p-set">${panelHead("gear","pu","Ayarlar","#ayarlar")}
-    <div class="setlinks"><a href="#ayarlar">YouTube anahtarı</a><a href="#ayarlar">Varsayılan hız</a><a href="#ayarlar">Veri yedekleme</a><a href="#ayarlar">Eski siteden aktar</a><button data-theme-toggle="1">Görünüm (açık / koyu)</button>${DB.mode==="fb"?`<a href="#ayarlar">Hesap: ${esc(DB.user?.email||"")}</a>`:""}</div>
+    <div class="setlinks"><a href="#ayarlar">YouTube anahtarı</a><a href="#ayarlar">Varsayılan hız</a><a href="#ayarlar">Veri yedekleme</a><a href="#ayarlar">Eski siteden aktar</a><button data-theme-toggle="1">Görünüm: koyu → açık → çizgi roman</button>${DB.mode==="fb"?`<a href="#ayarlar">Hesap: ${esc(DB.user?.email||"")}</a>`:""}</div>
    </div>
   </div>
   <div class="panel" id="log">
@@ -568,6 +568,7 @@ function chrome(v){
  const nm=(DB.user?.name||"").split(" ")[0];
  const [t,sub]=v==="bugun"||!TITLES[v]?[`Merhaba${nm?" "+esc(nm):""}! 👋`,"Planlı çalış, hedefine ulaş."]:TITLES[v];
  const pt=$("#ptitle");if(pt)pt.innerHTML=t;const ps=$("#psub");if(ps)ps.textContent=sub;
+ const tg=$("#tagname");if(tg)tg.textContent=nm||"Öğrenci";
  const av=$("#avatar");if(av)av.textContent=(nm||"·")[0].toLocaleUpperCase("tr");
  const g=$("#goalcard");if(g){const left=Math.max(0,diff(TODAY,AGS)),tot=diff("2026-12-01",AGS),f=Math.min(1,Math.max(0,1-left/tot));
   g.innerHTML=`<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span><small>Hedef tarih · ${left} gün</small><b>8 Mayıs 2027</b></span><i class="gbar"><i style="width:${Math.round(f*100)}%"></i></i>`}
@@ -618,7 +619,7 @@ function download(name,text){const a=document.createElement("a");a.href=URL.crea
 
 document.addEventListener("click",e=>{
  const b=e.target.closest("button,[data-pick]");if(!b)return;const d=b.dataset;
- if(d.themeToggle){const r=document.documentElement,t=r.dataset.theme==="light"?"dark":"light";r.dataset.theme=t;try{localStorage.setItem("agsTakip.theme",t)}catch(_){}return}
+ if(d.themeToggle){const r=document.documentElement,order=["dark","light","comic"],t=order[(order.indexOf(r.dataset.theme)+1)%order.length];r.dataset.theme=t;try{localStorage.setItem("agsTakip.theme",t)}catch(_){}return}
  if(d.login){login().catch(err=>flash("lgmsg","Giriş yapılamadı: "+(err.code||err.message),true));return}
  if(d.logout){logout();return}
  if(d.day){sel=d.day;render();$("#log")?.scrollIntoView({behavior:"smooth",block:"start"});return}

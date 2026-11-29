@@ -7,7 +7,11 @@ export const DEL={__del:1};
 export const DEV=(()=>{try{let d=localStorage.getItem("agsTakip.dev");if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem("agsTakip.dev",d)}return d}catch(e){return "x"+Math.random().toString(36).slice(2,8)}})();
 
 export const fresh=()=>({v:2,topics:{},logs:{},exams:[],week:WEEK.map(a=>a.slice()),imp:IMP.slice(),upd:0,seeded:0});
-export const norm=r=>{const s={...fresh(),...(r||{})};if(!Array.isArray(s.week)||s.week.length!==7)s.week=WEEK.map(a=>a.slice());if(!Array.isArray(s.exams))s.exams=[];if(!Array.isArray(s.imp))s.imp=IMP.slice();if(typeof s.topics!=="object")s.topics={};if(typeof s.logs!=="object")s.logs={};return s};
+// Firestore iç içe dizi kabul etmez: haftalık şablon orada {"0":[...],...} olarak durur
+const weekObj=w=>Array.isArray(w)?Object.fromEntries(w.map((a,i)=>[String(i),a])):w;
+const weekArr=w=>w&&!Array.isArray(w)&&typeof w==="object"?Array.from({length:7},(_,i)=>Array.isArray(w[i])?w[i]:[]):w;
+const out=o=>({...o,week:weekObj(o.week)});
+export const norm=r=>{const s={...fresh(),...(r||{})};s.week=weekArr(s.week);if(!Array.isArray(s.week)||s.week.length!==7)s.week=WEEK.map(a=>a.slice());if(!Array.isArray(s.exams))s.exams=[];if(!Array.isArray(s.imp))s.imp=IMP.slice();if(typeof s.topics!=="object")s.topics={};if(typeof s.logs!=="object")s.logs={};return s};
 
 export const DB={mode:"local",ready:false,user:null,S:fresh(),SRC:{},PROG:{},NOTES:{},LIVE:null,SET:{rate:1.5,ytKey:""}};
 
@@ -61,7 +65,7 @@ function startUser(u){
    if(snap.metadata.fromCache||creating)return;creating=true;
    // İlk giriş: bu cihazdaki yerel veri varsa onu taşı
    let base=fresh();try{const r=JSON.parse(localStorage.getItem(LK)||"null");if(r&&r.S)base=norm(r.S)}catch(e){}
-   base.seeded=0;fs.setDoc(R.state,base).catch(err=>H.onSync("Yazılamadı: "+err.code));return;
+   base.seeded=0;fs.setDoc(R.state,out(base)).catch(err=>H.onSync("Yazılamadı: "+err.code));return;
   }
   const d=norm(snap.data()),first=!DB.ready;
   H.onSync(snap.metadata.fromCache?"Çevrimdışı · bu cihazda":"Senkronize");
@@ -95,7 +99,7 @@ const toFs=v=>v&&v.__del?F.fs.deleteField():v&&typeof v.__inc==="number"?F.fs.in
 export function setState(fields){
  for(const k in fields)applyPath(DB.S,k,fields[k]);
  DB.S.upd=Date.now();
- if(DB.mode==="fb"&&R){const o={upd:DB.S.upd};for(const k in fields)o[k]=toFs(fields[k]);F.fs.updateDoc(R.state,o).catch(fail)}
+ if(DB.mode==="fb"&&R){const o={upd:DB.S.upd};for(const k in fields)o[k]=toFs(k==="week"?weekObj(fields[k]):fields[k]);F.fs.updateDoc(R.state,o).catch(fail)}
  else persistLocal();
 }
 const later={};
@@ -105,7 +109,7 @@ export function setStateLater(path,val,ms=700){
 }
 export function replaceState(obj){
  DB.S=norm(obj);DB.S.seeded=1;DB.S.upd=Date.now();
- if(DB.mode==="fb"&&R)F.fs.setDoc(R.state,DB.S).catch(fail);else persistLocal();
+ if(DB.mode==="fb"&&R)F.fs.setDoc(R.state,out(DB.S)).catch(fail);else persistLocal();
 }
 export function putSource(id,obj){
  if(obj)DB.SRC[id]=obj;else delete DB.SRC[id];

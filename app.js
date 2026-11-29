@@ -2,7 +2,7 @@ import {firebaseConfig} from "./config.js";
 import {EX,SECS,topicName,STG,STGN,PH,KEYS} from "./data.js";
 import * as U from "./util.js";
 import {DB,DEV,INC,setHandlers,startLocal,initFirebase,login,logout,setState,setStateLater,replaceState,putSource,putProg,putNote,putSettings,putLive,sendCmd,newId,norm} from "./store.js?v=3";
-import * as ST from "./study.js?v=6";
+import * as ST from "./study.js?v=7";
 import * as YT from "./yt.js";
 const {esc,pad,ymd,parse,addD,diff,MON,WD,wdi,fmt,nf,fmtT,fmtDur,TYPES}=U;
 
@@ -196,7 +196,7 @@ function vBugun(){
     <a class="btn ghost wide" href="#plan">${ic("cal")} Çalışma planını görüntüle</a>
    </div>
    <div class="panel p-set">${panelHead("gear","pu","Ayarlar","#ayarlar")}
-    <div class="setlinks"><a href="#ayarlar">YouTube anahtarı</a><a href="#ayarlar">Varsayılan hız</a><a href="#ayarlar">Veri yedekleme</a><a href="#ayarlar">Eski siteden aktar</a><button data-theme-toggle="1">Görünüm: koyu → açık → çizgi roman</button>${DB.mode==="fb"?`<a href="#ayarlar">Hesap: ${esc(DB.user?.email||"")}</a>`:""}</div>
+    <div class="setlinks"><a href="#ayarlar">YouTube anahtarı</a><a href="#ayarlar">Varsayılan hız</a><a href="#ayarlar">Veri yedekleme</a><a href="#ayarlar">Eski siteden aktar</a><button data-theme-toggle="1">Görünüm (koyu / açık)</button>${DB.mode==="fb"?`<a href="#ayarlar">Hesap: ${esc(DB.user?.email||"")}</a>`:""}</div>
    </div>
   </div>
   <div class="panel" id="log">
@@ -413,7 +413,6 @@ function vNotlar(){
  const groups=Object.entries(by).map(([vid,ns])=>{const s=DB.SRC[ns[0].src]||srcOf(vid);const v=s&&findV(s.id,vid);return {s,v,vid,ns:ns.sort((a,b)=>a.t-b.t),last:Math.max(...ns.map(n=>n.at||0))}}).sort((a,b)=>b.last-a.last);
  return `<section class="band"><div class="wrap stack" style="gap:20px">
   <div class="small"><a href="#videolar">Videolar</a> ›</div>
-  <h2 style="margin:0">Notlar</h2>
   <div class="seg"><button data-nf="a" class="${noteFilter==="a"?"on":""}">Açık “anlamadım” (${openA()})</button><button data-nf="all" class="${noteFilter==="all"?"on":""}">Tüm notlar (${Object.keys(DB.NOTES).length})</button></div>
   ${groups.length?groups.map(g=>`<div class="card"><div class="xh"><span><b>${esc(g.v?.t||"Silinmiş video")}</b><br><span class="small mut">${esc(g.s?.label||"")}</span></span>${g.s?`<a class="btn ghost sm" href="${izle(g.s.id,g.vid)}">Videoyu aç</a>`:""}</div><ul class="notes" style="max-height:none">${g.ns.map(noteLi).join("")}</ul></div>`).join(""):`<p class="empty">${noteFilter==="a"?"Açık “anlamadım” işaretin yok.":"Henüz not yok. Video izlerken not ekleyebilirsin."}</p>`}
  </div></section>`;
@@ -430,7 +429,7 @@ function vTekrar(){
  const due=dueReviews(),cq=checkupQueue(),lbl=["1. gün","1. hafta","1. ay"];
  return `<section class="band"><div class="wrap stack" style="gap:24px">
   <div class="small"><a href="#videolar">Videolar</a> ›</div>
-  <div><h2 style="margin:0">Tekrar</h2><p class="mut" style="margin:6px 0 0">Bitirdiğin her ana kaynak videosu 1 gün, 1 hafta ve 1 ay sonra buraya düşer. Notlarına göz at, gerekiyorsa işaretli anları yeniden izle.</p></div>
+  <div><p class="mut" style="margin:0">Bitirdiğin her ana kaynak videosu 1 gün, 1 hafta ve 1 ay sonra buraya düşer. Notlarına göz at, gerekiyorsa işaretli anları yeniden izle.</p></div>
   <div class="card"><h3>Tekrar zamanı gelenler (${due.length})</h3>
    ${due.length?`<div>${due.slice(0,40).map(({s,v,p})=>{const nc=notesOf(v.id).length;return `<div class="vt" style="grid-template-columns:minmax(0,1fr) auto auto"><span><a href="${izle(s.id,v.id)}">${esc(v.t)}</a><br><span class="small mut">${esc(s.label)} · ${lbl[p.rv||0]} tekrarı · bitiş ${fmt(p.doneAt)}${nc?` · ${nc} not`:""}</span></span><a class="btn ghost sm" href="${izle(s.id,v.id)}">Aç</a><button class="btn sm" data-rv="${v.id}">Tekrar ettim</button></div>`}).join("")}</div>`:`<p class="mut" style="margin:0">Şimdilik yok.</p>`}
   </div>
@@ -446,7 +445,6 @@ function vTekrar(){
 function vKonular(){
  const x=EX.find(e=>e.id===curEx);
  return `<section class="band"><div class="wrap">
-  <h2>Konu takibi</h2>
   <div class="seg">${EX.map(e=>`<button data-ex="${e.id}" class="${e.id===curEx?"on":""}">${e.name}</button>`).join("")}</div>
   <div class="card" style="margin-bottom:24px"><div class="xh"><span>${x.name} · ${x.total} soru</span><b id="xp">${pc(xProg(x))}</b></div><div class="bar"><i id="xb" style="width:${pc(xProg(x))}"></i></div>
   <p class="small mut" style="margin:10px 0 0">${STG.map((s,i)=>`<b>${s}</b> ${STGN[i]}`).join(" · ")}. Bir konunun ana kaynak videolarının hepsini bitirince <b>K</b>, tekrar kaynağınınkileri bitirince <b>T1</b> kendiliğinden işaretlenir. ★ önemli konu.</p></div>
@@ -467,7 +465,6 @@ function vKonular(){
 function vDeneme(){
  const list=DB.S.exams.slice().sort((a,b)=>a.d<b.d?1:-1);
  return `<section class="band"><div class="wrap">
-  <h2>Deneme sınavları</h2>
   <form class="card exform" data-form="exam">
    <label class="f">Tarih<input type="date" id="ed" value="${TODAY}" required></label>
    <label class="f">Sınav<select id="et"><option value="AGS">AGS (80)</option><option value="ÖABT">ÖABT (50)</option></select></label>
@@ -499,7 +496,6 @@ function vPlan(){
 /* ---------- Ayarlar ---------- */
 function vAyarlar(){
  return `<section class="band"><div class="wrap stack" style="gap:20px;max-width:820px">
-  <h2 style="margin:0">Ayarlar</h2>
   <div class="card stack" style="gap:10px"><h3 style="margin:0">Hesap</h3>
    ${DB.mode==="fb"?`<p style="margin:0">Google hesabı: <b>${esc(DB.user?.email||"")}</b>. Verilerin bu hesapla tüm cihazlarında eşitlenir.</p><div class="row"><button class="btn ghost" data-logout="1">Çıkış yap</button></div>`:`<p style="margin:0">Firebase henüz ayarlanmadı; veriler <b>yalnızca bu cihazda</b> tutuluyor ve cihazlar arası eşitleme yok.</p>`}
   </div>
@@ -619,7 +615,7 @@ function download(name,text){const a=document.createElement("a");a.href=URL.crea
 
 document.addEventListener("click",e=>{
  const b=e.target.closest("button,[data-pick]");if(!b)return;const d=b.dataset;
- if(d.themeToggle){const r=document.documentElement,order=["dark","light","comic"],t=order[(order.indexOf(r.dataset.theme)+1)%order.length];r.dataset.theme=t;try{localStorage.setItem("agsTakip.theme",t)}catch(_){}return}
+ if(d.themeToggle){const r=document.documentElement,order=["dark","light"],t=order[(order.indexOf(r.dataset.theme)+1)%order.length];r.dataset.theme=t;try{localStorage.setItem("agsTakip.theme",t)}catch(_){}return}
  if(d.login){login().catch(err=>flash("lgmsg","Giriş yapılamadı: "+(err.code||err.message),true));return}
  if(d.logout){logout();return}
  if(d.day){sel=d.day;render();$("#log")?.scrollIntoView({behavior:"smooth",block:"start"});return}

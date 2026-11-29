@@ -6,8 +6,8 @@
   "start_url": "./#bugun",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2236c4",
+  "background_color": "#12122a",
+  "theme_color": "#12122a",
   "icons": [
     {
       "src": "icons/icon-192.png",

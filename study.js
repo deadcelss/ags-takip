@@ -239,7 +239,7 @@ export function vYanlislar(args){
     <div class="small"><b>${esc(topicName(w.tid)||"Konu seçilmedi")}</b><br><span class="mut">${w.why?WHY[w.why]:"neden seçilmedi"} · ${fmt(w.date)}</span><br>${w.done?`<span class="tag ok">öğrenildi</span>`:w.due<=today()?`<span class="tag ac">tekrar zamanı</span>`:`<span class="mut">tekrar: ${fmt(w.due)}</span>`}</div></a>
     <div class="row wact"><a class="btn ghost sm" href="#yanlis/${w.id}">Düzenle</a><button class="btn warn sm" data-wdelc="${w.id}">Sil</button></div></div>`;
  return `<section class="band"><div class="wrap stack" style="gap:20px">
-  <div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 style="margin:0">Yanlış defteri</h2><p class="mut" style="margin:6px 0 0">${open.length} açık · ${all.length-open.length} öğrenildi</p></div>
+  <div class="row" style="justify-content:space-between;align-items:flex-end"><div><p class="mut" style="margin:0">${open.length} açık · ${all.length-open.length} öğrenildi</p></div>
    <div class="row">${due.length?`<a class="btn" href="#yanlislar/tekrar">Tekrara başla · ${due.length}</a>`:""}<a class="btn ${due.length?"ghost":""}" href="#yanlis/yeni">+ Yanlış ekle</a></div></div>
   <div class="seg" style="margin:0">${[["acik","Açık"],["done","Öğrenildi"],["all","Tümü"]].map(([k,n])=>`<button data-wst="${k}" class="${wf.st===k?"on":""}">${n}</button>`).join("")}</div>
   ${secs.length?`<div class="seg wsecs" style="margin:0"><button data-wsec="" class="${wf.sec?"":"on"}">Tüm dersler · ${inSt.length}</button>${secs.map(k=>`<button data-wsec="${k}" class="${wf.sec===k?"on":""}">${esc(k?secName(k):"Ders seçilmemiş")} · ${cnt(k)}</button>`).join("")}</div>`:""}

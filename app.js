@@ -2,7 +2,7 @@ import {firebaseConfig} from "./config.js";
 import {EX,SECS,topicName,STG,STGN,PH,KEYS} from "./data.js";
 import * as U from "./util.js";
 import {DB,DEV,INC,setHandlers,startLocal,initFirebase,login,logout,setState,setStateLater,replaceState,putSource,putProg,putNote,putSettings,putLive,sendCmd,newId,norm} from "./store.js?v=3";
-import * as ST from "./study.js?v=5";
+import * as ST from "./study.js?v=7";
 import * as YT from "./yt.js";
 const {esc,pad,ymd,parse,addD,diff,MON,WD,wdi,fmt,nf,fmtT,fmtDur,TYPES}=U;
 
@@ -118,43 +118,98 @@ function todayVideos(){
   ${due||oa?`<div class="row small">${due?`<a href="#tekrar" class="tag ac">${due} tekrar zamanı gelen video</a>`:""}${oa?`<a href="#notlar" class="tag ac">${oa} açık “anlamadım”</a>`:""}</div>`:""}
  </div>`;
 }
+// Küçük çizimler: halka, çizgi, çubuk
+const ring=(f,col,label,sub)=>{const r=52,c=2*Math.PI*r,v=Math.max(0,Math.min(1,f||0));return `<svg class="ring" viewBox="0 0 132 132" role="img" aria-label="${label}"><circle cx="66" cy="66" r="${r}" class="rt"/><circle cx="66" cy="66" r="${r}" class="rv" style="stroke:${col}" stroke-dasharray="${c*v} ${c}" transform="rotate(-90 66 66)"/><text x="66" y="${sub?66:72}" text-anchor="middle" class="rl">${label}</text>${sub?`<text x="66" y="86" text-anchor="middle" class="rs">${sub}</text>`:""}</svg>`};
+const donut=(parts)=>{const r=52,c=2*Math.PI*r,t=parts.reduce((a,p)=>a+p[0],0)||1;let o=0;return parts.map(([v,col])=>{const l=c*v/t,sv=`<circle cx="66" cy="66" r="${r}" class="rv" style="stroke:${col}" stroke-dasharray="${l} ${c-l}" stroke-dashoffset="${-o}" transform="rotate(-90 66 66)"/>`;o+=l;return sv}).join("")};
+const spark=(vals,col)=>{if(vals.length<2||!vals.some(v=>v))return "";const W=110,H=42,mx=Math.max(...vals,1);const pts=vals.map((v,i)=>[i*W/(vals.length-1),H-4-(H-8)*v/mx]);const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+ return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="g${col.slice(1)}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${W} ${H} L0 ${H}Z" fill="url(#g${col.slice(1)})"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
+const ICN={cal:'<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 10h16M8 3v4M16 3v4"/>',ok:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m8 12 3 3 5-6"/>',cup:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3a3 3 0 0 1-3 4M7 5H4a3 3 0 0 0 3 4"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',x:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m9 9 6 6M15 9l-6 6"/>',play:'<path d="M7 5v14l12-7z"/>',book:'<path d="M3 5a2 2 0 0 1 2-2h5v17H5a2 2 0 0 1-2-2zM21 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 0 2-2z"/>',clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',arr:'<path d="m9 6 6 6-6 6"/>'};
+const ic=(k,cls="")=>`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICN[k]}</svg>`;
+const panelHead=(k,cls,t,href,extra="")=>`<div class="phd"><span class="pi ${cls}">${ic(k)}</span><h3>${t}</h3>${extra}${href?`<a class="go" href="${href}" aria-label="${t} sayfasını aç">${ic("arr")}</a>`:""}</div>`;
+function dash(){
+ const s=stats(),days=Array.from({length:14},(_,i)=>addD(TODAY,i-13));
+ const dm=days.map(d=>mins(lg(d)));const wk=dm.slice(7).reduce((a,b)=>a+b,0);
+ const allT=EX.flatMap(x=>x.secs.flatMap(sc=>sc.t.map((_,i)=>sc.id+i)));const doneT=allT.filter(id=>DB.S.topics[id]?.s?.[0]).length;
+ const ex=DB.S.exams.filter(e=>e.t==="ÖABT").sort((a,b)=>a.d<b.d?-1:1),en=ex.map(net);
+ const avg=en.length?en.slice(-5).reduce((a,b)=>a+b,0)/Math.min(5,en.length):null,prevAvg=en.length>5?en.slice(-10,-5).reduce((a,b)=>a+b,0)/Math.min(5,en.length-5):null;
+ const T=Object.values(DB.TESTS);const td=T.reduce((a,t)=>a+t.D,0),ty=T.reduce((a,t)=>a+t.Y,0),tb=T.reduce((a,t)=>a+t.B,0);
+ let qd=0,qq=0;for(const id in DB.S.topics){const t=DB.S.topics[id];qd+=+t.d||0;qq+=+t.q||0}
+ const acc=qq?qd/qq:null,goal=+DB.SET.goal||85;
+ return `<div class="kpis">
+  <div class="kpi"><span class="pi pu">${ic("cal")}</span><div><span class="kl">Toplam çalışma süren</span><b>${nf(Math.round(s.m/6)/10)} sa</b><span class="up" title="son 7 gün">↑ +${nf(Math.round(wk/6)/10)} sa</span></div>${spark(dm,"#8b6cff")}</div>
+  <div class="kpi"><span class="pi gr">${ic("ok")}</span><div style="flex:1"><span class="kl">Tamamlanan konular</span><b>${doneT} / ${allT.length}</b><div class="row" style="flex-wrap:nowrap;gap:10px"><div class="bar thin gr" style="flex:1"><i style="width:${pc(doneT/allT.length)}"></i></div><span class="small mut">%${Math.round(100*doneT/allT.length)}</span></div></div></div>
+  <div class="kpi"><span class="pi go">${ic("cup")}</span><div><span class="kl">ÖABT deneme ortalaman</span><b>${avg==null?"–":nf(Math.round(avg*10)/10)}</b>${avg!=null&&prevAvg!=null?`<span class="${avg>=prevAvg?"up":"down"}">${avg>=prevAvg?"↑":"↓"} ${nf(Math.round(Math.abs(avg-prevAvg)*10)/10)}</span>`:`<span class="small mut">${en.length?"son "+Math.min(5,en.length)+" deneme":"henüz deneme yok"}</span>`}</div>${spark(en.slice(-10),"#f5b301")}</div>
+  <div class="kpi"><span class="pi rd">${ic("target")}</span><div style="flex:1"><span class="kl">Başarı hedefi (soru)</span><b>${acc==null?"–":"%"+Math.round(acc*100)} <small class="mut">/ ≥ %${goal}</small></b><div class="bar thin ${acc!=null&&acc*100>=goal?"gr":"rd"}"><i style="width:${acc==null?0:Math.min(100,100*acc*100/goal)}%"></i></div></div></div>
+ </div>`;
+}
 function vBugun(){
- const a=Math.max(0,diff(TODAY,AGS)),o=Math.max(0,diff(TODAY,OABT)),s=stats();
- const ph=PH.find(p=>TODAY>=p.a&&TODAY<=p.b);
- let pt;if(TODAY<FIRST)pt=`Hazırlık <b>1 Aralık</b>'ta başlıyor — ${diff(TODAY,FIRST)} gün kaldı. İlk dönem: <b>${PH[0].n}</b>. ${PH[0].g}`;
- else if(ph){const tot=diff(ph.a,ph.b)+1,done=diff(ph.a,TODAY)+1;pt=`Şu an <b>${ph.n}</b> dönemindesin (${done}/${tot}. gün, ${fmt(ph.b)}'ye kadar). ${ph.g}`}
- else pt=TODAY>OABT?"Sınavlar tamamlandı. Emeğine sağlık.":"Sınav haftası: yeni konu yok, hafif tekrar ve uyku.";
- const l=lg(sel),blocks=DB.S.week[wdi(sel)]||[],done=l.done||[],dl=sel===TODAY?"Bugün":fmt(sel);
- const weak=[];EX.forEach(x=>x.secs.forEach(sc=>sc.t.forEach((n,i)=>{const t=DB.S.topics[sc.id+i];if(t&&t.w)weak.push([x.id==="ags"?"AGS":"ÖABT",sc.n,n,t])})));
- const last=t=>{const e=DB.S.exams.filter(e=>e.t===t).sort((a,b)=>a.d<b.d?1:-1)[0];return e?`son deneme ${nf(net(e))} net`:"henüz deneme yok"};
- const vs=Math.round((+l.vs||0)/60);
- return `<section class="hero band"><div class="wrap">
-  <div class="count"><div><b class="big num">${a}</b><span>gün<br>MEB-AGS · 8 Mayıs</span></div><div><b class="big num">${o}</b><span>gün<br>ÖABT · 9 Mayıs</span></div></div>
-  <p class="phase">${pt}</p>${heat()}
-  <div class="legend">Az <i></i><i style="background:rgba(255,255,255,.35)"></i><i style="background:rgba(255,255,255,.58)"></i><i style="background:rgba(255,255,255,.8)"></i><i style="background:#fff"></i> Çok (günlük soru) <span style="margin-left:12px">Bir güne dokunup kaydını aç</span></div>
-  <div class="hstats"><div><b>${s.q.toLocaleString("tr-TR")}</b><span>çözülen soru</span></div><div><b>${nf(Math.round(s.m/6)/10)}</b><span>saat çalışma</span></div><div><b>${s.st}</b><span>günlük seri</span></div><div><b>${s.days}</b><span>çalışılan gün</span></div></div>
- </div></section>
- <section class="band"><div class="wrap">
-  <div id="livebox" style="margin-bottom:${liveOn()?24:0}px">${liveHTML()}</div>
-  <div class="cols">
-  <div class="card" id="log">
-   <div class="daynav"><button class="btn ghost" data-mv="-1" aria-label="Önceki gün">‹</button><h3 style="margin:0;text-align:center">${dl} · ${WD[wdi(sel)]}</h3><button class="btn ghost" data-mv="1" aria-label="Sonraki gün">›</button></div>
-   <ul class="blocks">${blocks.map((b,i)=>`<li><label class="${done.includes(i)?"done":""}"><input type="checkbox" data-blk="${i}" ${done.includes(i)?"checked":""}><span>${esc(b)}</span></label></li>`).join("")||`<li class="mut">Bu gün için şablonda blok yok. Plan sekmesinden ekleyebilirsin.</li>`}</ul>
-   <div class="fields"><label class="f">Çalışma süresi (dk)<input type="number" inputmode="numeric" min="0" id="lm" value="${+l.m||""}" placeholder="0"></label><label class="f">Çözülen soru<input type="number" inputmode="numeric" min="0" id="lq" value="${+l.q||""}" placeholder="0"></label></div>
-   ${vs?`<p class="small mut" style="margin:8px 0 0">+ ${vs} dk video izleme (otomatik eklendi)</p>`:""}
-   <div class="row quick"><button class="btn ghost" data-add="m:30">+30 dk</button><button class="btn ghost" data-add="m:60">+1 saat</button><button class="btn ghost" data-add="q:10">+10 soru</button><button class="btn ghost" data-add="q:20">+20 soru</button></div>
-   <label class="f">Günün notu<textarea id="ln" placeholder="Zorlandığın yer, yanlış defterine eklenecekler…">${esc(l.n||"")}</textarea></label>
+ const l=lg(TODAY),blocks=DB.S.week[wdi(TODAY)]||[],done=l.done||[];
+ const bf=blocks.length?done.filter(i=>i<blocks.length).length/blocks.length:0;
+ const now=new Date(),dstr=`${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()}, ${["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"][now.getDay()]}`;
+ // sıradaki video
+ const rows=srcList().filter(s=>(s.videos||[]).length&&s.role!=="tekrar").map(s=>({s,n:U.nextVideo(s,DB.PROG)})).filter(r=>r.n);
+ const nx=rows.find(r=>r.s.start)||rows[0];
+ const vids=srcList().filter(s=>s.role!=="tekrar").flatMap(s=>(s.videos||[]).filter(v=>!v.skip));const vd=vids.filter(v=>DB.PROG[v.id]?.done).length;
+ const T=Object.values(DB.TESTS);const td=T.reduce((a,t)=>a+t.D,0),ty=T.reduce((a,t)=>a+t.Y,0),tb=T.reduce((a,t)=>a+t.B,0),tt=td+ty+tb;
+ const allT=EX.flatMap(x=>x.secs.flatMap(sc=>sc.t.map((_,i)=>sc.id+i)));const kd=allT.filter(id=>DB.S.topics[id]?.s?.[0]).length;
+ const o=EX.find(x=>x.id==="oabt"),op=xProg(o);
+ const ex=DB.S.exams.slice().sort((a,b)=>a.d<b.d?-1:1).slice(-8),le=ex[ex.length-1];
+ const dueW=ST.dueWrongs().length,pm=Math.round((+l.ps||0)/60),tst=T.filter(t=>t.date===TODAY);
+ const plan=[0,1,2].map(k=>{const d=addD(TODAY,k);return {d,w:WD[wdi(d)].slice(0,3),b:(DB.S.week[wdi(d)]||[]).slice(0,2).join(" + ")||"—"}});
+ const ld=lg(sel),sblocks=DB.S.week[wdi(sel)]||[],sdone=ld.done||[],dl=sel===TODAY?"Bugün":fmt(sel);
+ return `<section class="band dash"><div class="wrap stack" style="gap:20px">
+  <div id="livebox">${liveHTML()}</div>
+  ${dash()}
+  <div class="dgrid">
+   <div class="panel p-today">${panelHead("cal","pu","Bugün","",`<span class="small mut ml">${dstr}</span>`)}
+    <div class="today-b">${ring(bf,"#22c55e","%"+Math.round(bf*100),"Tamamlandı")}
+     <ul class="checks">${blocks.map((b,i)=>`<li><label class="${done.includes(i)?"done":""}"><input type="checkbox" data-blk="${i}" data-today="1" ${done.includes(i)?"checked":""}><span>${esc(b)}</span></label></li>`).join("")||`<li class="mut small">Bugün için plan bloğu yok. <a href="#plan">Plan</a>'dan ekle.</li>`}</ul></div>
+    <a class="btn wide" href="${nx?izle(nx.s.id,nx.n.id):"#calis"}">${ic("play")} Çalışmaya devam et</a>
+   </div>
+   <div class="panel">${panelHead("ok","gr","Çalış","#calis")}
+    <div class="mini-stats"><div><b>${pm}</b><span>dk odak</span></div><div><b>${tst.length}</b><span>test</span></div><div><b>${tst.reduce((a,t)=>a+t.n,0)}</b><span>soru</span></div></div>
+    <p class="small mut" style="text-align:center;margin:0">Pomodoro başlat ya da test çözmeye geç; süreler bugünün kaydına eklenir.</p>
+    <div class="row" style="flex-wrap:nowrap"><a class="btn ghost wide" href="#calis">🍅 Pomodoro</a><a class="btn ghost wide" href="#calis">+ Test çöz</a></div>
+   </div>
+   <div class="panel">${panelHead("x","rd","Yanlışlar","#yanlislar")}
+    <div class="donut-b"><svg class="ring" viewBox="0 0 132 132" role="img" aria-label="Test sonuçları"><circle cx="66" cy="66" r="52" class="rt"/>${tt?donut([[td,"#22c55e"],[ty,"#ef4444"],[tb,"#a5a8c8"]]):""}<text x="66" y="72" text-anchor="middle" class="rl">${tt?"%"+Math.round(100*ty/tt):"–"}</text></svg>
+     <ul class="legend2"><li><i style="background:#22c55e"></i>Doğru<b>${td}</b></li><li><i style="background:#ef4444"></i>Yanlış<b>${ty}</b></li><li><i style="background:#a5a8c8"></i>Boş<b>${tb}</b></li></ul></div>
+    <a class="btn ghost wide" href="${dueW?"#yanlislar/tekrar":"#yanlislar"}">${dueW?`${dueW} yanlışı tekrar et`:"Yanlışları incele"}</a>
+   </div>
+   <div class="panel">${panelHead("play","pu","Videolar","#videolar")}
+    <div class="vid-b">${nx?`<a class="thumb" href="${izle(nx.s.id,nx.n.id)}" style="background-image:url(https://i.ytimg.com/vi/${nx.n.id}/mqdefault.jpg)">${ic("play")}</a>`:`<a class="thumb" href="#videolar">${ic("play")}</a>`}
+     <div style="flex:1"><span class="small mut">İzlenen video</span><b class="big2">${vd} / ${vids.length}</b><div class="bar thin"><i style="width:${vids.length?pc(vd/vids.length):0}"></i></div>${nx?`<span class="small mut ell">Sıradaki: ${esc(nx.n.t)}</span>`:""}</div></div>
+    <a class="btn ghost wide" href="#videolar">Videolarımı görüntüle</a>
+   </div>
+   <div class="panel">${panelHead("book","pu","Konular","#konular")}
+    <div class="donut-b">${ring(op,"#22c55e","%"+Math.round(op*100))}
+     <ul class="legend2"><li><i style="background:#22c55e"></i>Tamamlanan<b>${kd}</b></li><li><i style="background:#ef4444"></i>Kalan<b>${allT.length-kd}</b></li></ul></div>
+    <a class="btn ghost wide" href="#konular">Konu listesini aç</a>
+   </div>
+   <div class="panel">${panelHead("clip","pu","Denemeler","#denemeler")}
+    <div class="bars-b"><div class="bars">${ex.length?ex.map(e=>{const mx=e.t==="AGS"?80:50;return `<i style="height:${Math.max(6,100*Math.max(0,net(e))/mx)}%" title="${fmt(e.d)} ${e.t}: ${nf(net(e))}"></i>`}).join(""):Array.from({length:8},()=>`<i class="ph0"></i>`).join("")}</div>
+     <div><span class="small mut">Son deneme</span><b class="big2">${le?`${nf(net(le))} / ${le.t==="AGS"?80:50}`:"–"}</b>${le?`<span class="small mut">${le.t} · ${fmt(le.d)}</span>`:`<span class="small mut">henüz yok</span>`}</div></div>
+    <a class="btn ghost wide" href="#denemeler">Denemeleri görüntüle</a>
+   </div>
+   <div class="panel p-plan">${panelHead("cal","pu","Plan","#plan")}
+    <ul class="plan3">${plan.map(p=>`<li><span>${fmt(p.d)}</span><span class="mut">${p.w}</span><span>${esc(p.b)}</span></li>`).join("")}</ul>
+    <a class="btn ghost wide" href="#plan">${ic("cal")} Çalışma planını görüntüle</a>
+   </div>
+   <div class="panel p-set">${panelHead("gear","pu","Ayarlar","#ayarlar")}
+    <div class="setlinks"><a href="#ayarlar">YouTube anahtarı</a><a href="#ayarlar">Varsayılan hız</a><a href="#ayarlar">Veri yedekleme</a><a href="#ayarlar">Eski siteden aktar</a><button data-theme-toggle="1">Görünüm (koyu / açık)</button>${DB.mode==="fb"?`<a href="#ayarlar">Hesap: ${esc(DB.user?.email||"")}</a>`:""}</div>
+   </div>
   </div>
-  <div>
-   ${ST.todayStudy()}
-   ${todayVideos()}
-   <h3>Konu ilerlemesi</h3>
-   ${EX.map(x=>`<div class="prog"><div class="xh"><span>${x.name}<br><span class="small mut">${last(x.id==="ags"?"AGS":"ÖABT")}</span></span><b>${pc(xProg(x))}</b></div>${x.secs.map(sc=>`<div><div class="h"><span>${sc.n}</span><b>${pc(sProg(sc))}</b></div><div class="bar"><i style="width:${pc(sProg(sc))}"></i></div></div>`).join("")}</div>`).join("")}
-   <p class="small mut">Yüzdeler soru ağırlığına göre; her konu 4 adımdan (konu, test, 1. ve 2. tekrar) oluşuyor.</p>
-   <h3>Zayıf işaretli konular</h3>
-   ${weak.length?`<ul class="weak">${weak.map(w=>`<li><b>${w[0]} · ${esc(w[1])}</b><br>${esc(w[2])}${w[3].q?` <span class="mut small">· %${Math.round(100*w[3].d/w[3].q)} başarı</span>`:""}</li>`).join("")}</ul>`:`<p class="mut">Henüz yok. Konular sekmesinde zorlandığın konulara “Zayıf” de.</p>`}
+  <div class="panel" id="log">
+   ${panelHead("cal","pu","Gün kaydı ve hazırlık takvimi")}
+   <div class="heatwrap">${heat()}</div>
+   <div class="daynav"><button class="btn ghost sm" data-mv="-1" aria-label="Önceki gün">‹</button><b>${dl} · ${WD[wdi(sel)]}</b><button class="btn ghost sm" data-mv="1" aria-label="Sonraki gün">›</button></div>
+   ${sel!==TODAY?`<ul class="blocks">${sblocks.map((b,i)=>`<li><label class="${sdone.includes(i)?"done":""}"><input type="checkbox" data-blk="${i}" ${sdone.includes(i)?"checked":""}><span>${esc(b)}</span></label></li>`).join("")}</ul>`:""}
+   <div class="fields"><label class="f">Çalışma süresi (dk)<input type="number" inputmode="numeric" min="0" id="lm" value="${+ld.m||""}" placeholder="0"></label><label class="f">Çözülen soru<input type="number" inputmode="numeric" min="0" id="lq" value="${+ld.q||""}" placeholder="0"></label></div>
+   <p class="small mut" style="margin:8px 0 0">Otomatik eklenen: ${Math.round((+ld.vs||0)/60)} dk video · ${Math.round((+ld.ps||0)/60)} dk pomodoro · ${Math.round((+ld.ts||0)/60)} dk test</p>
+   <div class="row quick"><button class="btn ghost sm" data-add="m:30">+30 dk</button><button class="btn ghost sm" data-add="m:60">+1 saat</button><button class="btn ghost sm" data-add="q:10">+10 soru</button><button class="btn ghost sm" data-add="q:20">+20 soru</button></div>
+   <label class="f">Günün notu<textarea id="ln" placeholder="Zorlandığın yer, yanlış defterine eklenecekler…">${esc(ld.n||"")}</textarea></label>
   </div>
- </div></div></section>`}
+ </div></section>`}
 
 /* ---------- Videolar ---------- */
 function vVideolar(){
@@ -358,7 +413,6 @@ function vNotlar(){
  const groups=Object.entries(by).map(([vid,ns])=>{const s=DB.SRC[ns[0].src]||srcOf(vid);const v=s&&findV(s.id,vid);return {s,v,vid,ns:ns.sort((a,b)=>a.t-b.t),last:Math.max(...ns.map(n=>n.at||0))}}).sort((a,b)=>b.last-a.last);
  return `<section class="band"><div class="wrap stack" style="gap:20px">
   <div class="small"><a href="#videolar">Videolar</a> ›</div>
-  <h2 style="margin:0">Notlar</h2>
   <div class="seg"><button data-nf="a" class="${noteFilter==="a"?"on":""}">Açık “anlamadım” (${openA()})</button><button data-nf="all" class="${noteFilter==="all"?"on":""}">Tüm notlar (${Object.keys(DB.NOTES).length})</button></div>
   ${groups.length?groups.map(g=>`<div class="card"><div class="xh"><span><b>${esc(g.v?.t||"Silinmiş video")}</b><br><span class="small mut">${esc(g.s?.label||"")}</span></span>${g.s?`<a class="btn ghost sm" href="${izle(g.s.id,g.vid)}">Videoyu aç</a>`:""}</div><ul class="notes" style="max-height:none">${g.ns.map(noteLi).join("")}</ul></div>`).join(""):`<p class="empty">${noteFilter==="a"?"Açık “anlamadım” işaretin yok.":"Henüz not yok. Video izlerken not ekleyebilirsin."}</p>`}
  </div></section>`;
@@ -375,7 +429,7 @@ function vTekrar(){
  const due=dueReviews(),cq=checkupQueue(),lbl=["1. gün","1. hafta","1. ay"];
  return `<section class="band"><div class="wrap stack" style="gap:24px">
   <div class="small"><a href="#videolar">Videolar</a> ›</div>
-  <div><h2 style="margin:0">Tekrar</h2><p class="mut" style="margin:6px 0 0">Bitirdiğin her ana kaynak videosu 1 gün, 1 hafta ve 1 ay sonra buraya düşer. Notlarına göz at, gerekiyorsa işaretli anları yeniden izle.</p></div>
+  <div><p class="mut" style="margin:0">Bitirdiğin her ana kaynak videosu 1 gün, 1 hafta ve 1 ay sonra buraya düşer. Notlarına göz at, gerekiyorsa işaretli anları yeniden izle.</p></div>
   <div class="card"><h3>Tekrar zamanı gelenler (${due.length})</h3>
    ${due.length?`<div>${due.slice(0,40).map(({s,v,p})=>{const nc=notesOf(v.id).length;return `<div class="vt" style="grid-template-columns:minmax(0,1fr) auto auto"><span><a href="${izle(s.id,v.id)}">${esc(v.t)}</a><br><span class="small mut">${esc(s.label)} · ${lbl[p.rv||0]} tekrarı · bitiş ${fmt(p.doneAt)}${nc?` · ${nc} not`:""}</span></span><a class="btn ghost sm" href="${izle(s.id,v.id)}">Aç</a><button class="btn sm" data-rv="${v.id}">Tekrar ettim</button></div>`}).join("")}</div>`:`<p class="mut" style="margin:0">Şimdilik yok.</p>`}
   </div>
@@ -391,7 +445,6 @@ function vTekrar(){
 function vKonular(){
  const x=EX.find(e=>e.id===curEx);
  return `<section class="band"><div class="wrap">
-  <h2>Konu takibi</h2>
   <div class="seg">${EX.map(e=>`<button data-ex="${e.id}" class="${e.id===curEx?"on":""}">${e.name}</button>`).join("")}</div>
   <div class="card" style="margin-bottom:24px"><div class="xh"><span>${x.name} · ${x.total} soru</span><b id="xp">${pc(xProg(x))}</b></div><div class="bar"><i id="xb" style="width:${pc(xProg(x))}"></i></div>
   <p class="small mut" style="margin:10px 0 0">${STG.map((s,i)=>`<b>${s}</b> ${STGN[i]}`).join(" · ")}. Bir konunun ana kaynak videolarının hepsini bitirince <b>K</b>, tekrar kaynağınınkileri bitirince <b>T1</b> kendiliğinden işaretlenir. ★ önemli konu.</p></div>
@@ -412,7 +465,6 @@ function vKonular(){
 function vDeneme(){
  const list=DB.S.exams.slice().sort((a,b)=>a.d<b.d?1:-1);
  return `<section class="band"><div class="wrap">
-  <h2>Deneme sınavları</h2>
   <form class="card exform" data-form="exam">
    <label class="f">Tarih<input type="date" id="ed" value="${TODAY}" required></label>
    <label class="f">Sınav<select id="et"><option value="AGS">AGS (80)</option><option value="ÖABT">ÖABT (50)</option></select></label>
@@ -444,7 +496,6 @@ function vPlan(){
 /* ---------- Ayarlar ---------- */
 function vAyarlar(){
  return `<section class="band"><div class="wrap stack" style="gap:20px;max-width:820px">
-  <h2 style="margin:0">Ayarlar</h2>
   <div class="card stack" style="gap:10px"><h3 style="margin:0">Hesap</h3>
    ${DB.mode==="fb"?`<p style="margin:0">Google hesabı: <b>${esc(DB.user?.email||"")}</b>. Verilerin bu hesapla tüm cihazlarında eşitlenir.</p><div class="row"><button class="btn ghost" data-logout="1">Çıkış yap</button></div>`:`<p style="margin:0">Firebase henüz ayarlanmadı; veriler <b>yalnızca bu cihazda</b> tutuluyor ve cihazlar arası eşitleme yok.</p>`}
   </div>
@@ -506,6 +557,17 @@ function render(){
  if(r.v==="izle")mountPlayer(r.a[0],r.a[1],r.q.has("t")?+r.q.get("t"):null);
  updateLive();
  ST.afterRender(r.v);
+ chrome(r.v);
+}
+const TITLES={calis:["Çalış","Pomodoro ve test çözme"],test:["Test","Dijital optik"],yanlislar:["Yanlış defteri","Yanlışlarını ders ders topla, zamanında tekrar et"],yanlis:["Yanlış defteri","Görsel ve kalemle not"],videolar:["Videolar","Kamplar ve izleme takibi"],kaynak:["Videolar","Kaynak"],izle:["Videolar","İzle"],notlar:["Notlar","Video notların"],tekrar:["Tekrar","Video tekrarları"],konular:["Konular","Konu takibi"],denemeler:["Denemeler","Deneme sonuçların"],plan:["Plan","Dönemler, tarihler ve haftalık şablon"],ayarlar:["Ayarlar","Hesap, YouTube ve yedekler"]};
+function chrome(v){
+ const nm=(DB.user?.name||"").split(" ")[0];
+ const [t,sub]=v==="bugun"||!TITLES[v]?[`Merhaba${nm?" "+esc(nm):""}! 👋`,"Planlı çalış, hedefine ulaş."]:TITLES[v];
+ const pt=$("#ptitle");if(pt)pt.innerHTML=t;const ps=$("#psub");if(ps)ps.textContent=sub;
+ const tg=$("#tagname");if(tg)tg.textContent=nm||"Öğrenci";
+ const av=$("#avatar");if(av)av.textContent=(nm||"·")[0].toLocaleUpperCase("tr");
+ const g=$("#goalcard");if(g){const left=Math.max(0,diff(TODAY,AGS)),tot=diff("2026-12-01",AGS),f=Math.min(1,Math.max(0,1-left/tot));
+  g.innerHTML=`<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span><small>Hedef tarih · ${left} gün</small><b>8 Mayıs 2027</b></span><i class="gbar"><i style="width:${Math.round(f*100)}%"></i></i>`}
 }
 const rerender=()=>{const y=scrollY;render();scrollTo(0,y)};
 function scheduleRender(){
@@ -553,6 +615,7 @@ function download(name,text){const a=document.createElement("a");a.href=URL.crea
 
 document.addEventListener("click",e=>{
  const b=e.target.closest("button,[data-pick]");if(!b)return;const d=b.dataset;
+ if(d.themeToggle){const r=document.documentElement,order=["dark","light"],t=order[(order.indexOf(r.dataset.theme)+1)%order.length];r.dataset.theme=t;try{localStorage.setItem("agsTakip.theme",t)}catch(_){}return}
  if(d.login){login().catch(err=>flash("lgmsg","Giriş yapılamadı: "+(err.code||err.message),true));return}
  if(d.logout){logout();return}
  if(d.day){sel=d.day;render();$("#log")?.scrollIntoView({behavior:"smooth",block:"start"});return}
@@ -588,7 +651,7 @@ document.addEventListener("click",e=>{
  if(d.reset){if(d.arm){replaceState({...norm({}),imp:DB.S.imp});flash("bkmsg","");render()}else{d.arm=1;b.textContent="Emin misin? Tekrar bas"}return}
 });
 document.addEventListener("change",async e=>{const el=e.target,d=el.dataset;
- if(d.blk!==undefined){const i=+d.blk;const done=(lg(sel).done||[]).filter(x=>x!==i);if(el.checked)done.push(i);el.closest("label").classList.toggle("done",el.checked);setLog("done",done);return}
+ if(d.blk!==undefined){const day=d.today?TODAY:sel,i=+d.blk;const done=(lg(day).done||[]).filter(x=>x!==i);if(el.checked)done.push(i);el.closest("label").classList.toggle("done",el.checked);setState({[`logs.${day}.done`]:done});if(d.today&&curView==="bugun")rerender();return}
  if(el.id==="lm"){setLog("m",Math.max(0,+el.value||0));return}
  if(el.id==="lq"){setLog("q",Math.max(0,+el.value||0));return}
  if(d.tq){const[id,k]=d.tq.split(":");const t=tp(id);t[k]=Math.max(0,+el.value||0);if(t.d>t.q&&t.q)t.d=t.q;saveTopic(id,t);refreshTopic(id,d.sec);return}

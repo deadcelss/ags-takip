@@ -497,9 +497,9 @@ function render(){
  curView=r.v;ros.forEach(o=>o.disconnect());ros=[];
  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(TAB[r.v]||r.v)));
  const v=$("#v");
- if(DB.mode==="fb"&&!DB.authKnown){v.innerHTML=`<p class="empty">Yükleniyor…</p>`;return}
- if(DB.mode==="fb"&&!DB.user){v.innerHTML=vLogin();return}
- if(!DB.ready){v.innerHTML=`<p class="empty">Yükleniyor…</p>`;return}
+ if(DB.mode==="fb"&&!DB.authKnown){curView="";v.innerHTML=`<p class="empty">Yükleniyor…</p>`;return}
+ if(DB.mode==="fb"&&!DB.user){curView="";v.innerHTML=vLogin();return}
+ if(!DB.ready){curView="";v.innerHTML=`<p class="empty">Yükleniyor…</p>`;return}
  v.innerHTML=r.v==="calis"?ST.vCalis():r.v==="test"?ST.vTest(r.a):r.v==="yanlislar"?ST.vYanlislar(r.a):r.v==="yanlis"?ST.vYanlis(r.a,r.q):r.v==="videolar"?vVideolar():r.v==="kaynak"?vKaynak(r.a[0]):r.v==="izle"?vIzle(r.a[0],r.a[1]):r.v==="notlar"?vNotlar():r.v==="tekrar"?vTekrar()
   :r.v==="konular"?vKonular():r.v==="denemeler"?vDeneme():r.v==="plan"?vPlan():r.v==="ayarlar"?vAyarlar():vBugun();
  if(r.v==="denemeler"){chart($("#c-AGS"),"AGS");chart($("#c-ÖABT"),"ÖABT")}

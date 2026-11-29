@@ -479,3 +479,6 @@ table th{color:var(--mut)}
 [data-theme=comic] .btn{color:#fff}[data-theme=comic] .btn.ghost{color:#141414}[data-theme=comic] .btn.warn{color:var(--co)}
 @media(max-width:1050px){[data-theme=comic] .nametag{display:none}[data-theme=comic] .logo b{display:none}}
 @media(max-width:760px){[data-theme=comic] .sidebar{border-right:0;border-top:4px solid #141414}[data-theme=comic] .dgrid>.panel{transform:none!important}}
+[data-theme=comic] .nametag{flex:none;margin:6px 8px 0}
+[data-theme=comic] .sidebar{gap:14px}
+[data-theme=comic] .mini-stats+p+.row .btn{font-size:16px;padding:8px 10px}

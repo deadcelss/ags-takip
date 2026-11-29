@@ -227,17 +227,25 @@ export const dueWrongs=()=>wlist().filter(w=>!w.done&&w.due&&w.due<=today()).sor
 export function vYanlislar(args){
  if(args[0]==="tekrar")return vReview();
  const all=wlist(),open=all.filter(w=>!w.done),due=dueWrongs();
- const list=all.filter(w=>(wf.st==="all"||(wf.st==="acik"?!w.done:w.done))&&(!wf.sec||w.sec===wf.sec)).sort((a,b)=>b.at-a.at);
- const secs=[...new Set(all.map(w=>w.sec).filter(Boolean))];
- const byWhy=Object.keys(WHY).map(k=>[k,open.filter(w=>w.why===k).length]),mx=Math.max(1,...byWhy.map(x=>x[1]));
+ const st=w=>wf.st==="all"||(wf.st==="acik"?!w.done:!!w.done);
+ const inSt=all.filter(st);
+ const order=[...Object.keys(SECS),""];
+ const cnt=k=>inSt.filter(w=>(w.sec||"")===k).length;
+ const secs=order.filter(k=>cnt(k)>0);
+ if(wf.sec&&!secs.includes(wf.sec))wf.sec="";
+ const shown=wf.sec?[wf.sec]:secs;
+ const byWhy=Object.keys(WHY).map(k=>[k,open.filter(w=>(!wf.sec||(w.sec||"")===wf.sec)&&w.why===k).length]),mx=Math.max(1,...byWhy.map(x=>x[1]));
+ const card=w=>`<div class="wcard card"><a href="#yanlis/${w.id}" class="wlink">${w.thumb?`<img src="${w.thumb}" alt="" loading="lazy">`:`<div class="noimg">${w.src?.q!=null?`${w.src.q+1}. soru`:"Görsel yok"}</div>`}
+    <div class="small"><b>${esc(topicName(w.tid)||"Konu seçilmedi")}</b><br><span class="mut">${w.why?WHY[w.why]:"neden seçilmedi"} · ${fmt(w.date)}</span><br>${w.done?`<span class="tag ok">öğrenildi</span>`:w.due<=today()?`<span class="tag ac">tekrar zamanı</span>`:`<span class="mut">tekrar: ${fmt(w.due)}</span>`}</div></a>
+    <div class="row wact"><a class="btn ghost sm" href="#yanlis/${w.id}">Düzenle</a><button class="btn warn sm" data-wdelc="${w.id}">Sil</button></div></div>`;
  return `<section class="band"><div class="wrap stack" style="gap:20px">
   <div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 style="margin:0">Yanlış defteri</h2><p class="mut" style="margin:6px 0 0">${open.length} açık · ${all.length-open.length} öğrenildi</p></div>
    <div class="row">${due.length?`<a class="btn" href="#yanlislar/tekrar">Tekrara başla · ${due.length}</a>`:""}<a class="btn ${due.length?"ghost":""}" href="#yanlis/yeni">+ Yanlış ekle</a></div></div>
-  ${open.length?`<div class="card"><h3>Neden yanlış yapıyorum?</h3>${byWhy.map(([k,n])=>`<div class="prog" style="margin:0 0 8px"><div class="h"><span>${WHY[k]}</span><b>${n}</b></div><div class="bar thin"><i style="width:${100*n/mx}%"></i></div></div>`).join("")}</div>`:""}
-  <div class="row"><div class="seg" style="margin:0">${[["acik","Açık"],["done","Öğrenildi"],["all","Tümü"]].map(([k,n])=>`<button data-wst="${k}" class="${wf.st===k?"on":""}">${n}</button>`).join("")}</div>
-   ${secs.length>1?`<div class="seg" style="margin:0"><button data-wsec="" class="${wf.sec?"":"on"}">Tüm dersler</button>${secs.map(s=>`<button data-wsec="${s}" class="${wf.sec===s?"on":""}">${esc(secName(s))}</button>`).join("")}</div>`:""}</div>
-  ${list.length?`<div class="wgrid">${list.map(w=>`<a class="wcard card" href="#yanlis/${w.id}">${w.thumb?`<img src="${w.thumb}" alt="" loading="lazy">`:`<div class="noimg">${w.src?.q!=null?`${w.src.q+1}. soru`:"Görsel yok"}</div>`}
-    <div class="small"><b>${esc(topicName(w.tid)||secName(w.sec)||"Ders seçilmedi")}</b><br><span class="mut">${w.why?WHY[w.why]:"neden seçilmedi"} · ${fmt(w.date)}</span><br>${w.done?`<span class="tag ok">öğrenildi</span>`:w.due<=today()?`<span class="tag ac">tekrar zamanı</span>`:`<span class="mut">tekrar: ${fmt(w.due)}</span>`}</div></a>`).join("")}</div>`
+  <div class="seg" style="margin:0">${[["acik","Açık"],["done","Öğrenildi"],["all","Tümü"]].map(([k,n])=>`<button data-wst="${k}" class="${wf.st===k?"on":""}">${n}</button>`).join("")}</div>
+  ${secs.length?`<div class="seg wsecs" style="margin:0"><button data-wsec="" class="${wf.sec?"":"on"}">Tüm dersler · ${inSt.length}</button>${secs.map(k=>`<button data-wsec="${k}" class="${wf.sec===k?"on":""}">${esc(k?secName(k):"Ders seçilmemiş")} · ${cnt(k)}</button>`).join("")}</div>`:""}
+  ${open.length?`<details class="card"><summary>Neden yanlış yapıyorum?${wf.sec?" · "+esc(secName(wf.sec)):""}</summary><div style="margin-top:12px">${byWhy.map(([k,n])=>`<div class="prog" style="margin:0 0 8px"><div class="h"><span>${WHY[k]}</span><b>${n}</b></div><div class="bar thin"><i style="width:${100*n/mx}%"></i></div></div>`).join("")}</div></details>`:""}
+  ${inSt.length?shown.map(k=>{const ws=inSt.filter(w=>(w.sec||"")===k).sort((a,b)=>(a.tid||"").localeCompare(b.tid||"",undefined,{numeric:true})||b.at-a.at);
+    return `<section class="stack" style="gap:10px"><h3 style="margin:0">${esc(k?secName(k):"Ders seçilmemiş")} <span class="small mut">${ws.length}</span></h3><div class="wgrid">${ws.map(card).join("")}</div></section>`}).join("")
    :`<p class="empty">${all.length?"Bu filtrede kayıt yok.":"Henüz yanlış eklemedin. PDF'te yanlış yaptığın sorunun ekran görüntüsünü al, Paylaş → ÖABT Takip de; ya da buradan “+ Yanlış ekle”."}</p>`}
  </div></section>`;
 }
@@ -276,7 +284,7 @@ export function vYanlis(args,q){
     <div class="f">Neden yanlış?<div class="whys">${Object.entries(WHY).map(([k,n])=>`<button data-why="${k}" class="${m.why===k?"on":""}">${n}</button>`).join("")}</div></div>
     <label class="f">Not<textarea id="wnote" rows="3" placeholder="Nerede takıldın, doğrusu ne?">${esc(m.note||"")}</textarea></label>
     ${isNew?"":`<p class="small mut" style="margin:0">${m.done?"Öğrenildi olarak işaretli.":`Sonraki tekrar: ${fmt(m.due)} · ${m.rv||0}/3 tekrar`}</p>`}
-    <div class="row"><button class="btn" data-wsave="1">Kaydet</button>${isNew?"":`<button class="btn ghost" data-wdone="1">${m.done?"Tekrar listesine al":"Öğrendim, kapat"}</button><button class="btn warn" data-wdel="1">Sil</button>`}<span class="msg" id="wmsg"></span></div>
+    <div class="row"><button class="btn" data-wsave="1">Kaydet</button>${isNew?`<button class="btn warn" data-wdiscard="1">Vazgeç, kaydetme</button>`:`<button class="btn ghost" data-wdone="1">${m.done?"Tekrar listesine al":"Öğrendim, kapat"}</button><button class="btn warn" data-wdel="1">Sil</button>`}<span class="msg" id="wmsg"></span></div>
    </div>
   </div>
  </div></section>`;
@@ -345,7 +353,7 @@ async function wSave(){
  delete meta.id;
  flash("wmsg","Kaydediliyor…");
  try{if(meta.hasImg&&(E.dirty||E.isNew))await saveImg(E.id,data);putIn("WRONGS",E.id,meta,false);E.dirty=false;
-  if(E.isNew){location.hash="#yanlislar"}else flash("wmsg","Kaydedildi.")}
+  location.hash="#yanlislar"}
  catch(e){flash("wmsg","Kaydedilemedi: "+(e.code||e.message),true)}
 }
 const flash=(id,t,err)=>ctx.flash(id,t,err);
@@ -436,6 +444,8 @@ document.addEventListener("click",async e=>{
  if(d.wsave){wSave();return}
  if(d.wdone){const done=E.meta.done?0:1;putIn("WRONGS",E.id,done?{done:1,due:null}:{done:0,rv:0,due:addD(today(),1)});E.meta.done=done;location.hash="#yanlislar";return}
  if(d.wdel){if(d.arm){putIn("WRONGS",E.id,null);saveImg(E.id,null).catch(()=>{});location.hash="#yanlislar"}else{d.arm=1;b.textContent="Emin misin? Sil"}return}
+ if(d.wdiscard){if(E){E.dirty=false;E.strokes=[]}try{const c=await caches.open("ags-share");await c.delete("shared-image")}catch(_){}location.hash="#yanlislar";return}
+ if(d.wdelc){if(d.arm){putIn("WRONGS",d.wdelc,null);saveImg(d.wdelc,null).catch(()=>{});ctx.rerender()}else{d.arm=1;b.textContent="Emin misin?"}return}
  if(d.rvshow){RV.show=true;ctx.rerender();return}
  if(d.rvans!=null){rvAnswer(d.rvans==="1");return}
 });

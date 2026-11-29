@@ -232,3 +232,10 @@ details summary{cursor:pointer}
 .whys button.on{background:var(--co);border-color:var(--co);color:#fff}
 #pchip[hidden]{display:none}
 .upto{border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:13px;padding:4px 0;text-decoration:underline}
+
+.wcard{text-decoration:none}
+.wcard .wlink{display:grid;gap:8px;text-decoration:none;color:var(--ink)}
+.wact{gap:6px}.wact .btn{flex:1}
+.wsecs{overflow-x:auto;flex-wrap:nowrap;max-width:100%}
+.wsecs button{white-space:nowrap}
+.wcard{grid-template-rows:1fr auto}

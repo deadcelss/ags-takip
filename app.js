@@ -1,7 +1,8 @@
 import {firebaseConfig} from "./config.js";
 import {EX,SECS,topicName,STG,STGN,PH,KEYS} from "./data.js";
 import * as U from "./util.js";
-import {DB,DEV,INC,setHandlers,startLocal,initFirebase,login,logout,setState,setStateLater,replaceState,putSource,putProg,putNote,putSettings,putLive,sendCmd,newId,norm} from "./store.js?v=2";
+import {DB,DEV,INC,setHandlers,startLocal,initFirebase,login,logout,setState,setStateLater,replaceState,putSource,putProg,putNote,putSettings,putLive,sendCmd,newId,norm} from "./store.js?v=3";
+import * as ST from "./study.js?v=3";
 import * as YT from "./yt.js";
 const {esc,pad,ymd,parse,addD,diff,MON,WD,wdi,fmt,nf,fmtT,fmtDur,TYPES}=U;
 
@@ -25,7 +26,7 @@ const sProg=sec=>sec.t.reduce((a,_,i)=>a+tProg(sec.id+i),0)/sec.t.length;
 const xProg=ex=>ex.secs.reduce((a,s)=>a+s.q*sProg(s),0)/ex.total;
 const pc=x=>Math.round(x*100)+"%";
 const lg=d=>DB.S.logs[d]||{};
-const mins=l=>(+l.m||0)+(+l.vs||0)/60;
+const mins=l=>(+l.m||0)+((+l.vs||0)+(+l.ts||0)+(+l.ps||0))/60;
 const active=d=>{const l=DB.S.logs[d];return !!l&&(mins(l)>0||(+l.q||0)>0||(l.done||[]).length>0)};
 const net=e=>e.D-e.Y/4;
 const notesOf=vid=>Object.entries(DB.NOTES).filter(([,n])=>n.vid===vid).map(([id,n])=>({id,...n})).sort((a,b)=>a.t-b.t);
@@ -145,6 +146,7 @@ function vBugun(){
    <label class="f">Günün notu<textarea id="ln" placeholder="Zorlandığın yer, yanlış defterine eklenecekler…">${esc(l.n||"")}</textarea></label>
   </div>
   <div>
+   ${ST.todayStudy()}
    ${todayVideos()}
    <h3>Konu ilerlemesi</h3>
    ${EX.map(x=>`<div class="prog"><div class="xh"><span>${x.name}<br><span class="small mut">${last(x.id==="ags"?"AGS":"ÖABT")}</span></span><b>${pc(xProg(x))}</b></div>${x.secs.map(sc=>`<div><div class="h"><span>${sc.n}</span><b>${pc(sProg(sc))}</b></div><div class="bar"><i style="width:${pc(sProg(sc))}"></i></div></div>`).join("")}</div>`).join("")}
@@ -487,7 +489,7 @@ function chart(svg,t){const max=t==="AGS"?80:50,pts=DB.S.exams.filter(e=>e.t===t
 
 /* ---------- yönlendirme ---------- */
 function route(){const h=decodeURIComponent(location.hash.slice(1)||"bugun");const [p,q]=h.split("?");const a=p.split("/");return {v:a[0],a:a.slice(1),q:new URLSearchParams(q||"")}}
-const TAB={kaynak:"videolar",izle:"videolar",notlar:"videolar",tekrar:"videolar"};
+const TAB={kaynak:"videolar",izle:"videolar",notlar:"videolar",tekrar:"videolar",test:"calis",yanlis:"yanlislar"};
 function render(){
  TODAY=ymd(new Date());
  const r=route();
@@ -498,15 +500,17 @@ function render(){
  if(DB.mode==="fb"&&!DB.authKnown){v.innerHTML=`<p class="empty">Yükleniyor…</p>`;return}
  if(DB.mode==="fb"&&!DB.user){v.innerHTML=vLogin();return}
  if(!DB.ready){v.innerHTML=`<p class="empty">Yükleniyor…</p>`;return}
- v.innerHTML=r.v==="videolar"?vVideolar():r.v==="kaynak"?vKaynak(r.a[0]):r.v==="izle"?vIzle(r.a[0],r.a[1]):r.v==="notlar"?vNotlar():r.v==="tekrar"?vTekrar()
+ v.innerHTML=r.v==="calis"?ST.vCalis():r.v==="test"?ST.vTest(r.a):r.v==="yanlislar"?ST.vYanlislar(r.a):r.v==="yanlis"?ST.vYanlis(r.a,r.q):r.v==="videolar"?vVideolar():r.v==="kaynak"?vKaynak(r.a[0]):r.v==="izle"?vIzle(r.a[0],r.a[1]):r.v==="notlar"?vNotlar():r.v==="tekrar"?vTekrar()
   :r.v==="konular"?vKonular():r.v==="denemeler"?vDeneme():r.v==="plan"?vPlan():r.v==="ayarlar"?vAyarlar():vBugun();
  if(r.v==="denemeler"){chart($("#c-AGS"),"AGS");chart($("#c-ÖABT"),"ÖABT")}
  if(r.v==="izle")mountPlayer(r.a[0],r.a[1],r.q.has("t")?+r.q.get("t"):null);
  updateLive();
+ ST.afterRender(r.v);
 }
 const rerender=()=>{const y=scrollY;render();scrollTo(0,y)};
 function scheduleRender(){
  if(curView==="izle"){updateSide();return}
+ if(ST.liveView(curView))return;
  if(document.activeElement?.closest?.("#v")&&document.activeElement.matches("input,textarea,select")){pendingRender=true;return}
  rerender();
 }
@@ -628,6 +632,7 @@ addEventListener("hashchange",()=>{RES=RES&&route().v==="kaynak"&&route().a[0]==
 // gece yarısı geçince günü yenile
 setInterval(()=>{const t=ymd(new Date());if(t!==TODAY&&curView!=="izle"){if(sel===TODAY)sel=t;scheduleRender()}},60000);
 
+ST.initStudy({rerender,flash,tp,saveTopic,putSettings});
 /* ---------- başlat ---------- */
 render();
 if(firebaseConfig){initFirebase(firebaseConfig).catch(e=>{setSync("Firebase yüklenemedi");console.error(e);startLocal()})}

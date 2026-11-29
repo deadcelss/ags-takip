@@ -13,7 +13,7 @@ const weekArr=w=>w&&!Array.isArray(w)&&typeof w==="object"?Array.from({length:7}
 const out=o=>({...o,week:weekObj(o.week)});
 export const norm=r=>{const s={...fresh(),...(r||{})};s.week=weekArr(s.week);if(!Array.isArray(s.week)||s.week.length!==7)s.week=WEEK.map(a=>a.slice());if(!Array.isArray(s.exams))s.exams=[];if(!Array.isArray(s.imp))s.imp=IMP.slice();if(typeof s.topics!=="object")s.topics={};if(typeof s.logs!=="object")s.logs={};return s};
 
-export const DB={mode:"local",ready:false,user:null,S:fresh(),SRC:{},PROG:{},NOTES:{},LIVE:null,SET:{rate:1.5,ytKey:""}};
+export const DB={mode:"local",ready:false,user:null,S:fresh(),SRC:{},PROG:{},NOTES:{},TESTS:{},WRONGS:{},IMG:{},LIVE:null,SET:{rate:1.5,ytKey:""}};
 
 const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,k)=>(a[k]=v[k],a),{}):v);
 let H={onChange(){},onCmd(){},onSync(){},onUser(){}};
@@ -22,10 +22,10 @@ export const setHandlers=h=>{H={...H,...h}};
 /* ---------- yerel mod ---------- */
 const LK="agsTakip.v2.local";
 let lt=null;
-const persistLocal=()=>{if(DB.mode!=="local")return;clearTimeout(lt);lt=setTimeout(()=>{try{localStorage.setItem(LK,JSON.stringify({S:DB.S,SRC:DB.SRC,PROG:DB.PROG,NOTES:DB.NOTES,SET:DB.SET}))}catch(e){}},200)};
+const persistLocal=()=>{if(DB.mode!=="local")return;clearTimeout(lt);lt=setTimeout(()=>{try{localStorage.setItem(LK,JSON.stringify({S:DB.S,SRC:DB.SRC,PROG:DB.PROG,NOTES:DB.NOTES,TESTS:DB.TESTS,WRONGS:DB.WRONGS,IMG:DB.IMG,SET:DB.SET}))}catch(e){}},200)};
 export function startLocal(){
  DB.mode="local";
- try{const r=JSON.parse(localStorage.getItem(LK)||"null");if(r){DB.S=norm(r.S);DB.SRC=r.SRC||{};DB.PROG=r.PROG||{};DB.NOTES=r.NOTES||{};DB.SET={...DB.SET,...(r.SET||{})}}}catch(e){}
+ try{const r=JSON.parse(localStorage.getItem(LK)||"null");if(r){DB.S=norm(r.S);DB.SRC=r.SRC||{};DB.PROG=r.PROG||{};DB.NOTES=r.NOTES||{};DB.TESTS=r.TESTS||{};DB.WRONGS=r.WRONGS||{};DB.IMG=r.IMG||{};DB.SET={...DB.SET,...(r.SET||{})}}}catch(e){}
  if(!DB.S.seeded){for(const s of DEFAULT_SOURCES)DB.SRC[s.id]={...s,videos:[]};DB.S.seeded=1;persistLocal()}
  DB.ready=true;H.onSync("Bu cihazda kayıtlı");H.onChange("all");
 }
@@ -54,10 +54,11 @@ export const logout=()=>F&&F.au.signOut(F.auth);
 function stopUser(){unsub.forEach(f=>f());unsub=[];R=null}
 function startUser(u){
  const {fs,db}=F,uid=u.uid;
- DB.SRC={};DB.PROG={};DB.NOTES={};DB.LIVE=null;DB.ready=false;
+ DB.SRC={};DB.PROG={};DB.NOTES={};DB.TESTS={};DB.WRONGS={};DB.IMG={};DB.LIVE=null;DB.ready=false;
  DB.user={uid,email:u.email,name:u.displayName};H.onUser(DB.user);H.onSync("Bağlanıyor…");
  R={state:fs.doc(db,"users",uid,"state","main"),set:fs.doc(db,"users",uid,"meta","settings"),live:fs.doc(db,"users",uid,"live","now"),cmd:fs.doc(db,"users",uid,"live","cmd"),
-    src:fs.collection(db,"users",uid,"sources"),prog:fs.collection(db,"users",uid,"progress"),notes:fs.collection(db,"users",uid,"notes")};
+    src:fs.collection(db,"users",uid,"sources"),prog:fs.collection(db,"users",uid,"progress"),notes:fs.collection(db,"users",uid,"notes"),
+    tests:fs.collection(db,"users",uid,"tests"),wrongs:fs.collection(db,"users",uid,"wrongs"),img:fs.collection(db,"users",uid,"wrongImg")};
  let creating=false;
  unsub.push(fs.onSnapshot(R.state,{includeMetadataChanges:true},snap=>{
   if(snap.metadata.hasPendingWrites)return;
@@ -79,7 +80,7 @@ function startUser(u){
    const d=c.doc.data();if(stable(d)!==stable(m[id])){m[id]=d;ch=true}});
   if(ch&&DB.ready)H.onChange(key);
  },err=>H.onSync("Senkron hatası: "+err.code)));
- coll(R.src,"SRC");coll(R.prog,"PROG");coll(R.notes,"NOTES");
+ coll(R.src,"SRC");coll(R.prog,"PROG");coll(R.notes,"NOTES");coll(R.tests,"TESTS");coll(R.wrongs,"WRONGS");
  unsub.push(fs.onSnapshot(R.set,s=>{if(s.exists()){DB.SET={...DB.SET,...s.data()};if(DB.ready)H.onChange("SET")}}));
  unsub.push(fs.onSnapshot(R.live,s=>{DB.LIVE=s.exists()?s.data():null;if(DB.ready)H.onChange("LIVE")}));
  const t0=Date.now();
@@ -133,5 +134,22 @@ export function putLive(obj){
 }
 export function sendCmd(a){
  if(DB.mode==="fb"&&R)F.fs.setDoc(R.cmd,{a,at:Date.now(),dev:DEV,id:Math.random().toString(36).slice(2)}).catch(fail);
+}
+// Testler ve yanlış defteri
+const COLL={TESTS:"tests",WRONGS:"wrongs"};
+export function putIn(key,id,obj,merge=true){
+ const m=DB[key];if(obj)m[id]=merge?{...(m[id]||{}),...obj}:obj;else delete m[id];
+ if(DB.mode==="fb"&&R){const r=F.fs.doc(R[COLL[key]],id);(obj?F.fs.setDoc(r,obj,merge?{merge:true}:{}):F.fs.deleteDoc(r)).catch(fail)}else persistLocal();
+}
+// Görseller ayrı belgede: listeler hafif kalsın, görsel açılınca yüklensin
+export async function saveImg(id,data){
+ DB.IMG[id]=data;
+ if(DB.mode==="fb"&&R){if(data)await F.fs.setDoc(F.fs.doc(R.img,id),data);else await F.fs.deleteDoc(F.fs.doc(R.img,id)).catch(()=>{})}
+ else persistLocal();
+}
+export async function loadImg(id){
+ if(DB.IMG[id])return DB.IMG[id];
+ if(DB.mode==="fb"&&R){const s=await F.fs.getDoc(F.fs.doc(R.img,id));const d=s.exists()?s.data():null;if(d)DB.IMG[id]=d;return d}
+ return null;
 }
 export const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);

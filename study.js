@@ -1,7 +1,7 @@
 // Tablet için: test modu (dijital optik), yanlış defteri (görsel + kalem), pomodoro, ekranı açık tutma
 import {EX,SECS,topicName} from "./data.js";
 import * as U from "./util.js";
-import {DB,INC,setState,putIn,saveImg,loadImg,newId} from "./store.js?v=4";
+import {DB,INC,setState,putIn,saveImg,loadImg,newId} from "./store.js?v=5";
 const {esc,addD,fmt,nf,fmtT,ymd}=U;
 const $=s=>document.querySelector(s);
 const today=()=>ymd(new Date());

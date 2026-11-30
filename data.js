@@ -44,7 +44,18 @@ export const DEFAULT_SOURCES=[
  {id:"tytkim",o:4,label:"TYT Kimya",teacher:"Sinan İhtiyaroğlu",sec:"kim",role:"ana",camp:29,plan:29,q:"Sinan İhtiyaroğlu 29 günde TYT kimya kampı",note:"Mol ve periyodik tabloya önem ver."},
  {id:"aytkim",o:5,label:"AYT Kimya",teacher:"Sinan İhtiyaroğlu",sec:"kim",role:"ana",camp:45,plan:45,q:"Sinan İhtiyaroğlu 45 günde AYT kimya kampı",note:"Mol ve periyodik tabloya önem ver."},
  {id:"tytbiy",o:6,label:"TYT Biyoloji",teacher:"Betül Biyoloji",sec:"biy",role:"ana",camp:14,plan:28,q:"Betül Biyoloji TYT biyoloji kampı",note:""},
- {id:"aytbiy",o:7,label:"AYT Biyoloji",teacher:"Biyosem",sec:"biy",role:"ana",camp:42,plan:42,q:"Biyosem AYT biyoloji kampı",note:""}];
+ {id:"aytbiy",o:7,label:"AYT Biyoloji",teacher:"Biyosem",sec:"biy",role:"ana",camp:42,plan:42,q:"Biyosem AYT biyoloji kampı",note:""},
+ {id:"oyer",o:8,label:"Jeoloji (Yer Bilimi)",teacher:"",sec:"yer",role:"ana",camp:0,plan:0,q:"ÖABT fen bilgisi yer bilimi jeoloji konu anlatımı",note:""},
+ {id:"oast",o:9,label:"Astronomi",teacher:"",sec:"ast",role:"ana",camp:0,plan:0,q:"ÖABT fen bilgisi astronomi konu anlatımı",note:""},
+ {id:"ocev",o:10,label:"Çevre Bilimi",teacher:"",sec:"cev",role:"ana",camp:0,plan:0,q:"ÖABT fen bilgisi çevre bilimi konu anlatımı",note:""},
+ {id:"aegt",o:11,label:"Eğitim Bilimleri",teacher:"",sec:"egt",role:"ana",camp:0,plan:0,q:"MEB AGS eğitim bilimleri konu anlatımı",note:"AGS'nin en ağır bölümü: 30 soru."},
+ {id:"asoz",o:12,label:"Sözel Yetenek",teacher:"",sec:"soz",role:"ana",camp:0,plan:0,q:"MEB AGS sözel yetenek konu anlatımı",note:""},
+ {id:"asay",o:13,label:"Sayısal Yetenek",teacher:"",sec:"say",role:"ana",camp:0,plan:0,q:"MEB AGS sayısal yetenek konu anlatımı",note:""},
+ {id:"atar",o:14,label:"Tarih",teacher:"",sec:"tar",role:"ana",camp:0,plan:0,q:"MEB AGS tarih konu anlatımı",note:""},
+ {id:"acog",o:15,label:"Türkiye Coğrafyası",teacher:"",sec:"cog",role:"ana",camp:0,plan:0,q:"MEB AGS Türkiye coğrafyası konu anlatımı",note:""},
+ {id:"amev",o:16,label:"Mevzuat",teacher:"",sec:"mev",role:"ana",camp:0,plan:0,q:"MEB AGS mevzuat konu anlatımı",note:""}];
+// Sonradan eklenen varsayılan kaynaklar (eski hesaplara bir kez eklenir)
+export const SOURCES_V2=["oyer","oast","ocev","aegt","asoz","asay","atar","acog","amev"];
 
 // Video başlığından konu önerisi: en uzun eşleşen anahtar kelime kazanır.
 export const KW={

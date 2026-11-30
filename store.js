@@ -26,7 +26,7 @@ const persistLocal=()=>{if(DB.mode!=="local")return;clearTimeout(lt);lt=setTimeo
 export function startLocal(){
  DB.mode="local";
  try{const r=JSON.parse(localStorage.getItem(LK)||"null");if(r){DB.S=norm(r.S);DB.SRC=r.SRC||{};DB.PROG=r.PROG||{};DB.NOTES=r.NOTES||{};DB.TESTS=r.TESTS||{};DB.WRONGS=r.WRONGS||{};DB.MYNOTES=r.MYNOTES||{};DB.IMG=r.IMG||{};DB.SET={...DB.SET,...(r.SET||{})}}}catch(e){}
- if(!DB.S.seeded){for(const s of DEFAULT_SOURCES)DB.SRC[s.id]={...s,videos:[]};DB.S.seeded=1;persistLocal()}
+ if(!DB.S.seeded){for(const s of DEFAULT_SOURCES)DB.SRC[s.id]={...s,videos:[]};DB.S.seeded=1;DB.S.seeded2=1;persistLocal()}
  DB.ready=true;H.onSync("Bu cihazda kayıtlı");H.onChange("all");
 }
 
@@ -89,7 +89,7 @@ function startUser(u){
 function seed(){
  const {fs}=F;
  for(const s of DEFAULT_SOURCES){if(!DB.SRC[s.id])fs.setDoc(fs.doc(R.src,s.id),{...s,videos:[]})}
- fs.updateDoc(R.state,{seeded:1});
+ fs.updateDoc(R.state,{seeded:1,seeded2:1});
 }
 
 const fail=e=>{console.error(e);H.onSync("Kaydedilemedi: "+(e.code||e.message))};

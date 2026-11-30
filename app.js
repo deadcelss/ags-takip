@@ -1,9 +1,9 @@
 import {firebaseConfig} from "./config.js";
-import {EX,SECS,topicName,STG,STGN,PH,KEYS} from "./data.js";
+import {EX,SECS,topicName,STG,STGN,PH,KEYS,DEFAULT_SOURCES,SOURCES_V2} from "./data.js";
 import * as U from "./util.js";
-import {DB,DEV,INC,setHandlers,startLocal,initFirebase,login,logout,setState,setStateLater,replaceState,putSource,putProg,putNote,putSettings,putLive,sendCmd,newId,norm} from "./store.js?v=4";
-import * as ST from "./study.js?v=8";
-import * as NT from "./notes.js?v=1";
+import {DB,DEV,INC,setHandlers,startLocal,initFirebase,login,logout,setState,setStateLater,replaceState,putSource,putProg,putNote,putSettings,putLive,sendCmd,newId,norm} from "./store.js?v=5";
+import * as ST from "./study.js?v=9";
+import * as NT from "./notes.js?v=2";
 import * as YT from "./yt.js";
 const {esc,pad,ymd,parse,addD,diff,MON,WD,wdi,fmt,nf,fmtT,fmtDur,TYPES}=U;
 
@@ -51,7 +51,7 @@ function paceText(s){
  const p=U.pace(s,DB.PROG,TODAY);
  if(!p.n)return {p,html:`<span class="pace mut">Henüz oynatma listesi bağlanmadı.</span>`};
  if(p.done>=p.n)return {p,html:`<span class="pace ahead">Tamamlandı 🎉</span>`};
- if(!s.plan)return {p,html:`<span class="pace mut">Plan süresi yok (tekrar kaynağı).</span>`};
+ if(!s.plan)return {p,html:`<span class="pace mut">${s.role==="tekrar"?"Tekrar kaynağı; plan süresi yok.":"Plan süresi girilmedi · kaynak ayarlarından gün sayısı ekleyebilirsin."}</span>`};
  const spread=s.camp&&s.camp!==s.plan?` · ${s.camp} günlük kamp, ${s.plan} güne yayılmış`:"";
  if(p.notStarted)return {p,html:`<span class="pace mut">Başlamadın · günde ~${nf(Math.round(p.n/s.plan*10)/10)} video${spread}</span>`};
  const d=p.delta,cls=d>0?"ahead":d<0?"behind":"";
@@ -223,9 +223,21 @@ function vVideolar(){
    <div class="row"><a class="btn ghost" href="#notlar">Notlar${oa?` · ${oa} açık`:""}</a><a class="btn ghost" href="#tekrar">Tekrar${due?` · ${due}`:""}</a><button class="btn" data-newsrc="1">+ Kaynak ekle</button></div>
   </div>
   ${DB.mode==="fb"&&!DB.SET.ytKey?`<div class="pin">Oynatma listelerini bağlamak için önce <a href="#ayarlar">Ayarlar</a>'a YouTube API anahtarını gir.</div>`:""}
-  <div class="camps">${list.map(campCard).join("")}</div>
+  ${campGroups(list)}
   <p class="small mut">Bilgisayarda bir videoyu açtığında tablet ya da telefondan bu sayfayı açarsan üstte canlı panel çıkar: oradan duraklatıp o ana not ekleyebilirsin.</p>
  </div></section>`;
+}
+function campGroups(list){
+ const g=[["ÖABT · Fizik, Kimya, Biyoloji",s=>["fiz","kim","biy"].includes(s.sec)],["ÖABT · Diğer dersler",s=>SECS[s.sec]?.ex==="oabt"&&!["fiz","kim","biy"].includes(s.sec)],["AGS",s=>SECS[s.sec]?.ex==="ags"],["Diğer",s=>!SECS[s.sec]]];
+ return g.map(([t,f])=>{const ls=list.filter(f);if(!ls.length)return "";const linked=ls.filter(s=>(s.videos||[]).length).length;
+  return `<section class="stack" style="gap:12px"><div class="xh"><h3 style="margin:0">${t}</h3><span class="small mut">${linked}/${ls.length} kaynak bağlı</span></div><div class="camps">${ls.map(campCard).join("")}</div></section>`}).join("");
+}
+// Eski hesaplara yeni varsayılan kaynakları bir kez ekle
+let migrated=false;
+function migrate(){
+ if(migrated||!DB.ready||DB.S.seeded2)return;migrated=true;
+ for(const s of DEFAULT_SOURCES)if(SOURCES_V2.includes(s.id)&&!DB.SRC[s.id])putSource(s.id,{...s,videos:[]});
+ setState({seeded2:1});
 }
 function campCard(s){
  const {p,html}=paceText(s),n=U.nextVideo(s,DB.PROG),rem=U.remaining(s,DB.PROG,rate());
@@ -557,6 +569,7 @@ function render(){
  if(r.v==="denemeler"){chart($("#c-AGS"),"AGS");chart($("#c-ÖABT"),"ÖABT")}
  if(r.v==="izle")mountPlayer(r.a[0],r.a[1],r.q.has("t")?+r.q.get("t"):null);
  updateLive();
+ migrate();
  ST.afterRender(r.v);
  NT.afterNotes(r.v,r);
  chrome(r.v);

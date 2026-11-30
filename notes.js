@@ -1,7 +1,7 @@
 // Notlarım: ders → TYT/AYT kategorili kişisel notlar, Samsung Notes gidiş-dönüş, paylaşım seçici
 import {EX,SECS,topicName} from "./data.js";
 import * as U from "./util.js";
-import {DB,putIn,saveImg,loadImg,newId} from "./store.js?v=4";
+import {DB,putIn,saveImg,loadImg,newId} from "./store.js?v=5";
 const {esc,fmt,ymd}=U;
 const $=s=>document.querySelector(s);
 const today=()=>ymd(new Date());

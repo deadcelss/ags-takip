@@ -44,21 +44,30 @@
     "params": {
       "title": "title",
       "text": "text",
+      "url": "url",
       "files": [
         {
-          "name": "image",
+          "name": "files",
           "accept": [
             "image/*",
+            "application/pdf",
+            "text/plain",
             ".png",
             ".jpg",
             ".jpeg",
-            ".webp"
+            ".webp",
+            ".pdf",
+            ".txt"
           ]
         }
       ]
     }
   },
   "shortcuts": [
+    {
+      "name": "Yeni not",
+      "url": "./#not/yeni"
+    },
     {
       "name": "Test çöz",
       "url": "./#calis"

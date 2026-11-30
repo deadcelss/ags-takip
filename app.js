@@ -1,8 +1,9 @@
 import {firebaseConfig} from "./config.js";
 import {EX,SECS,topicName,STG,STGN,PH,KEYS} from "./data.js";
 import * as U from "./util.js";
-import {DB,DEV,INC,setHandlers,startLocal,initFirebase,login,logout,setState,setStateLater,replaceState,putSource,putProg,putNote,putSettings,putLive,sendCmd,newId,norm} from "./store.js?v=3";
-import * as ST from "./study.js?v=7";
+import {DB,DEV,INC,setHandlers,startLocal,initFirebase,login,logout,setState,setStateLater,replaceState,putSource,putProg,putNote,putSettings,putLive,sendCmd,newId,norm} from "./store.js?v=4";
+import * as ST from "./study.js?v=8";
+import * as NT from "./notes.js?v=1";
 import * as YT from "./yt.js";
 const {esc,pad,ymd,parse,addD,diff,MON,WD,wdi,fmt,nf,fmtT,fmtDur,TYPES}=U;
 
@@ -540,7 +541,7 @@ function chart(svg,t){const max=t==="AGS"?80:50,pts=DB.S.exams.filter(e=>e.t===t
 
 /* ---------- yönlendirme ---------- */
 function route(){const h=decodeURIComponent(location.hash.slice(1)||"bugun");const [p,q]=h.split("?");const a=p.split("/");return {v:a[0],a:a.slice(1),q:new URLSearchParams(q||"")}}
-const TAB={kaynak:"videolar",izle:"videolar",notlar:"videolar",tekrar:"videolar",test:"calis",yanlis:"yanlislar"};
+const TAB={kaynak:"videolar",izle:"videolar",notlar:"videolar",tekrar:"videolar",test:"calis",yanlis:"yanlislar",not:"notlarim",paylas:"notlarim"};
 function render(){
  TODAY=ymd(new Date());
  const r=route();
@@ -551,15 +552,16 @@ function render(){
  if(DB.mode==="fb"&&!DB.authKnown){curView="";v.innerHTML=`<p class="empty">Yükleniyor…</p>`;return}
  if(DB.mode==="fb"&&!DB.user){curView="";v.innerHTML=vLogin();return}
  if(!DB.ready){curView="";v.innerHTML=`<p class="empty">Yükleniyor…</p>`;return}
- v.innerHTML=r.v==="calis"?ST.vCalis():r.v==="test"?ST.vTest(r.a):r.v==="yanlislar"?ST.vYanlislar(r.a):r.v==="yanlis"?ST.vYanlis(r.a,r.q):r.v==="videolar"?vVideolar():r.v==="kaynak"?vKaynak(r.a[0]):r.v==="izle"?vIzle(r.a[0],r.a[1]):r.v==="notlar"?vNotlar():r.v==="tekrar"?vTekrar()
+ v.innerHTML=r.v==="notlarim"?NT.vNotlarim():r.v==="not"?NT.vNot(r.a,r.q):r.v==="paylas"?NT.vPaylas():r.v==="calis"?ST.vCalis():r.v==="test"?ST.vTest(r.a):r.v==="yanlislar"?ST.vYanlislar(r.a):r.v==="yanlis"?ST.vYanlis(r.a,r.q):r.v==="videolar"?vVideolar():r.v==="kaynak"?vKaynak(r.a[0]):r.v==="izle"?vIzle(r.a[0],r.a[1]):r.v==="notlar"?vNotlar():r.v==="tekrar"?vTekrar()
   :r.v==="konular"?vKonular():r.v==="denemeler"?vDeneme():r.v==="plan"?vPlan():r.v==="ayarlar"?vAyarlar():vBugun();
  if(r.v==="denemeler"){chart($("#c-AGS"),"AGS");chart($("#c-ÖABT"),"ÖABT")}
  if(r.v==="izle")mountPlayer(r.a[0],r.a[1],r.q.has("t")?+r.q.get("t"):null);
  updateLive();
  ST.afterRender(r.v);
+ NT.afterNotes(r.v,r);
  chrome(r.v);
 }
-const TITLES={calis:["Çalış","Pomodoro ve test çözme"],test:["Test","Dijital optik"],yanlislar:["Yanlış defteri","Yanlışlarını ders ders topla, zamanında tekrar et"],yanlis:["Yanlış defteri","Görsel ve kalemle not"],videolar:["Videolar","Kamplar ve izleme takibi"],kaynak:["Videolar","Kaynak"],izle:["Videolar","İzle"],notlar:["Notlar","Video notların"],tekrar:["Tekrar","Video tekrarları"],konular:["Konular","Konu takibi"],denemeler:["Denemeler","Deneme sonuçların"],plan:["Plan","Dönemler, tarihler ve haftalık şablon"],ayarlar:["Ayarlar","Hesap, YouTube ve yedekler"]};
+const TITLES={notlarim:["Notlarım","Ders ders, TYT / AYT ayrılmış notların"],not:["Notlarım","Not"],paylas:["Paylaşım","Nereye ekleyelim?"],calis:["Çalış","Pomodoro ve test çözme"],test:["Test","Dijital optik"],yanlislar:["Yanlış defteri","Yanlışlarını ders ders topla, zamanında tekrar et"],yanlis:["Yanlış defteri","Görsel ve kalemle not"],videolar:["Videolar","Kamplar ve izleme takibi"],kaynak:["Videolar","Kaynak"],izle:["Videolar","İzle"],notlar:["Video notları","İzlerken aldığın notlar"],tekrar:["Tekrar","Video tekrarları"],konular:["Konular","Konu takibi"],denemeler:["Denemeler","Deneme sonuçların"],plan:["Plan","Dönemler, tarihler ve haftalık şablon"],ayarlar:["Ayarlar","Hesap, YouTube ve yedekler"]};
 function chrome(v){
  const nm=(DB.user?.name||"").split(" ")[0];
  const [t,sub]=v==="bugun"||!TITLES[v]?[`Merhaba${nm?" "+esc(nm):""}! 👋`,"Planlı çalış, hedefine ulaş."]:TITLES[v];
@@ -572,7 +574,7 @@ function chrome(v){
 const rerender=()=>{const y=scrollY;render();scrollTo(0,y)};
 function scheduleRender(){
  if(curView==="izle"){updateSide();return}
- if(ST.liveView(curView))return;
+ if(ST.liveView(curView)||NT.liveNotes(curView))return;
  if(document.activeElement?.closest?.("#v")&&document.activeElement.matches("input,textarea,select")){pendingRender=true;return}
  rerender();
 }
@@ -696,6 +698,7 @@ addEventListener("hashchange",()=>{RES=RES&&route().v==="kaynak"&&route().a[0]==
 setInterval(()=>{const t=ymd(new Date());if(t!==TODAY&&curView!=="izle"){if(sel===TODAY)sel=t;scheduleRender()}},60000);
 
 ST.initStudy({rerender,flash,tp,saveTopic,putSettings});
+NT.initNotes({rerender,flash});
 /* ---------- başlat ---------- */
 render();
 if(firebaseConfig){initFirebase(firebaseConfig).catch(e=>{setSync("Firebase yüklenemedi");console.error(e);startLocal()})}

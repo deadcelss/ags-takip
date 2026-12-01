@@ -401,3 +401,11 @@ table th{color:var(--mut)}
 .shchoose .panel{text-decoration:none;color:var(--ink);gap:6px}
 .shchoose .panel b{font-size:18px}
 .shchoose .panel.hl{outline:2px solid var(--co)}
+
+/* haftalık plan */
+.wday.now{border-color:var(--co);box-shadow:inset 4px 0 0 var(--co),var(--shadow)}
+.blocks.wk{margin:0}
+.blocks.wk label{align-items:flex-start}
+.blocks.wk input{margin-top:2px}
+.blocks.wk .wb{display:block;font-size:12px;font-weight:600;color:var(--co);letter-spacing:.02em;margin-bottom:2px}
+.blocks.wk .done .wb{color:var(--mut)}

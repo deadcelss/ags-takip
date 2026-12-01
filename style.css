@@ -409,3 +409,8 @@ table th{color:var(--mut)}
 .blocks.wk input{margin-top:2px}
 .blocks.wk .wb{display:block;font-size:12px;font-weight:600;color:var(--co);letter-spacing:.02em;margin-bottom:2px}
 .blocks.wk .done .wb{color:var(--mut)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:7px 12px;min-height:38px;cursor:pointer;font:500 14px Inter,sans-serif}
+.chips button.on{background:var(--co);border-color:var(--co);color:#fff}
+.lvl.tsub{text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink);border-left:3px solid var(--co);padding-left:10px}

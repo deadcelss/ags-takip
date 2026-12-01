@@ -2,7 +2,7 @@ import {firebaseConfig} from "./config.js";
 import {EX,SECS,topicName,STG,STGN,PH,KEYS,DEFAULT_SOURCES,SOURCES_V2} from "./data.js";
 import * as U from "./util.js";
 import {DB,DEV,INC,DEL,setHandlers,startLocal,initFirebase,login,logout,setState,setStateLater,replaceState,putSource,putProg,putNote,putSettings,putLive,sendCmd,newId,norm} from "./store.js?v=5";
-import * as ST from "./study.js?v=9";
+import * as ST from "./study.js?v=10";
 import * as NT from "./notes.js?v=2";
 import * as YT from "./yt.js";
 import {WEEKS,dayPlan,currentWeek} from "./weeks.js?v=1";

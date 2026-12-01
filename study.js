@@ -252,12 +252,12 @@ export function vYanlislar(args){
   if(!k)return `<section class="stack" style="gap:10px">${head}${grid(ws.sort(newest))}</section>`;
   const ts=[...new Set(ws.map(w=>w.tid||""))].sort((a,b)=>tIdx(a)-tIdx(b));
   return `<section class="stack" style="gap:12px">${head}${ts.map(t=>{const g=ws.filter(w=>(w.tid||"")===t).sort(newest);
-   return `<div class="stack" style="gap:8px"><h4 class="lvl tsub">${esc(topicName(t)||"Konu seçilmemiş")} <span class="small mut">${g.length} · son: ${fmt(g[0].date)}</span></h4>${grid(g)}</div>`}).join("")}</section>`;
+   return `<div class="stack" style="gap:8px"><h4 class="lvl tsub">${t?`<a href="#konu/${t}">${esc(topicName(t))}</a>`:"Konu seçilmemiş"} <span class="small mut">${g.length} · son: ${fmt(g[0].date)}</span></h4>${grid(g)}</div>`}).join("")}</section>`;
  };
  const list=inSt.filter(w=>(!wf.sec||(w.sec||"")===wf.sec)&&passT(w)).sort(newest);
  return `<section class="band"><div class="wrap stack" style="gap:18px">
   <div class="row" style="justify-content:space-between;align-items:flex-end"><div><p class="mut" style="margin:0">${open.length} açık · ${all.length-open.length} öğrenildi</p></div>
-   <div class="row">${due.length?`<a class="btn" href="#yanlislar/tekrar">Tekrara başla · ${due.length}</a>`:""}<a class="btn ${due.length?"ghost":""}" href="#yanlis/yeni">+ Yanlış ekle</a></div></div>
+   <div class="row">${due.length?`<a class="btn" href="#yanlislar/tekrar">Tekrara başla · ${due.length}</a>`:""}${open.length?`<a class="btn ghost" href="#karisik${wf.tid?"?tid="+wf.tid:""}">Karışık test</a>`:""}<a class="btn ${due.length?"ghost":""}" href="#yanlis/yeni">+ Yanlış ekle</a></div></div>
   <div class="row" style="gap:10px"><div class="seg" style="margin:0">${[["acik","Açık"],["done","Öğrenildi"],["all","Tümü"]].map(([k,n])=>`<button data-wst="${k}" class="${wf.st===k?"on":""}">${n}</button>`).join("")}</div>
    <div class="seg" style="margin:0"><button data-wview="konu" class="${wf.view==="konu"?"on":""}">Konulara göre</button><button data-wview="yeni" class="${wf.view==="yeni"?"on":""}">En yeniden eskiye</button></div></div>
   ${secs.length?`<div class="seg wsecs" style="margin:0"><button data-wsec="" class="${wf.sec?"":"on"}">Tüm dersler · ${inSt.length}</button>${secs.map(k=>`<button data-wsec="${k}" class="${wf.sec===k?"on":""}">${esc(k?secName(k):"Ders seçilmemiş")} · ${cnt(k)}</button>`).join("")}</div>`:""}
@@ -278,6 +278,7 @@ export function vYanlis(args,q){
  let meta=w?{...w}:{sec:"",tid:"",why:"",note:"",date:today(),rv:0};
  if(isNew&&q.get("t")){const t=DB.TESTS[q.get("t")],qi=+q.get("q");if(t){meta={...meta,sec:t.sec,tid:t.tid,src:{test:q.get("t"),q:qi,name:t.name,ans:t.ans[qi],key:t.key?.[qi]||""}}}}
  if(isNew&&!meta.sec&&wf.sec){meta.sec=wf.sec;if(wf.tid)meta.tid=wf.tid}
+ if(isNew&&q.get("tid")){const t=q.get("tid");meta.tid=t;meta.sec=(/^([a-z]+)/.exec(t)||[])[1]||meta.sec}
  E={id,isNew,meta,img:null,W:1200,H:900,strokes:[],baseInk:null,pen:false,finger:false,color:COLORS[0],size:3,eraser:false,hideInk:!isNew&&args[1]!=="duzenle"?false:false,dirty:false,shared:isNew&&q.get("shared")==="1"};
  const m=meta;
  return `<section class="band" style="padding-top:18px"><div class="wrap stack" style="gap:14px">
@@ -401,7 +402,7 @@ export async function mountReview(){
 function rvAnswer(ok){
  const due=dueWrongs(),w=due[Math.min(RV.i,due.length-1)];if(!w)return;
  let p;if(ok){const rv=(w.rv||0)+1;p=rv>=RVD.length?{rv,done:1,due:null}:{rv,due:addD(today(),RVD[rv])}}else p={rv:0,due:addD(today(),1)};
- putIn("WRONGS",w.id,p);RV={i:0,show:false};ctx.rerender();
+ putIn("WRONGS",w.id,p);setState({[`logs.${today()}.wr`]:INC(1),...(ok?{[`logs.${today()}.wk`]:INC(1)}:{})});RV={i:0,show:false};ctx.rerender();
 }
 
 /* ================= Bugün kartı ================= */

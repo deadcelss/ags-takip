@@ -2,8 +2,9 @@ import {firebaseConfig} from "./config.js";
 import {EX,SECS,topicName,STG,STGN,PH,KEYS,DEFAULT_SOURCES,SOURCES_V2} from "./data.js";
 import * as U from "./util.js";
 import {DB,DEV,INC,DEL,setHandlers,startLocal,initFirebase,login,logout,setState,setStateLater,replaceState,putSource,putProg,putNote,putSettings,putLive,sendCmd,newId,norm} from "./store.js?v=5";
-import * as ST from "./study.js?v=10";
-import * as NT from "./notes.js?v=2";
+import * as ST from "./study.js?v=11";
+import * as NT from "./notes.js?v=3";
+import * as IN from "./insight.js?v=1";
 import * as YT from "./yt.js";
 import {WEEKS,dayPlan,currentWeek} from "./weeks.js?v=1";
 const {esc,pad,ymd,parse,addD,diff,MON,WD,wdi,fmt,nf,fmtT,fmtDur,TYPES}=U;
@@ -166,6 +167,7 @@ function vBugun(){
  const ld=lg(sel),sp=dayPlan(sel),sblocks=sp?sp.items.map(wpText):DB.S.week[wdi(sel)]||[],sdone=sp?Object.keys(wpd(sel)).map(Number):ld.done||[],dl=sel===TODAY?"Bugün":fmt(sel);
  return `<section class="band dash"><div class="wrap stack" style="gap:20px">
   <div id="livebox">${liveHTML()}</div>
+  ${IN.reportBanner()}
   ${dash()}
   <div class="dgrid">
    <div class="panel p-today">${panelHead("cal","pu","Bugün","",`<span class="small mut ml">${dstr}</span>`)}
@@ -198,6 +200,7 @@ function vBugun(){
      <div><span class="small mut">Son deneme</span><b class="big2">${le?`${nf(net(le))} / ${le.t==="AGS"?80:50}`:"–"}</b>${le?`<span class="small mut">${le.t} · ${fmt(le.d)}</span>`:`<span class="small mut">henüz yok</span>`}</div></div>
     <a class="btn ghost wide" href="#denemeler">Denemeleri görüntüle</a>
    </div>
+   ${IN.weakPanel(panelHead)}
    <div class="panel p-plan">${panelHead("cal","pu","Plan","#plan")}
     <ul class="plan3">${plan.map(p=>`<li><span>${fmt(p.d)}</span><span class="mut">${p.w}</span><span>${esc(p.b)}</span></li>`).join("")}</ul>
     <a class="btn ghost wide" href="#hafta">${ic("cal")} Haftalık planı görüntüle</a>
@@ -470,7 +473,7 @@ function vKonular(){
   ${x.secs.map(sc=>`<section class="sec"><div class="sech"><h3>${sc.n}</h3><span class="mut small">≈${sc.q} soru · <b id="sp-${sc.id}">${pc(sProg(sc))}</b></span><div class="bar"><i id="sb-${sc.id}" style="width:${pc(sProg(sc))}"></i></div></div>
    <div class="t thead"><span>Konu</span><span>Adımlar</span><span style="text-align:right">Soru</span><span style="text-align:right">Doğru</span><span style="text-align:right">Başarı</span><span></span></div>
    ${sc.t.map((n,i)=>{const id=sc.id+i,t=tp(id),imp=DB.S.imp.includes(id);const vs=topicVids(id,"ana"),vd=vs.filter(o=>DB.PROG[o.v.id]?.done).length;const nx=vs.find(o=>!DB.PROG[o.v.id]?.done)||vs[0];
-    return `<div class="t"><span class="nm"><button class="x star" data-imp="${id}" aria-pressed="${imp}" title="Önemli" style="${imp?"":"color:var(--line)"}">★</button>${n}${vs.length?`<a class="vb" href="${izle(nx.s.id,nx.v.id)}" title="Bağlı videolar">🎬 ${vd}/${vs.length}</a>`:""}</span>
+    return `<div class="t"><span class="nm"><button class="x star" data-imp="${id}" aria-pressed="${imp}" title="Önemli" style="${imp?"":"color:var(--line)"}">★</button><a class="tlink" href="#konu/${id}">${n}</a>${vs.length?`<a class="vb" href="${izle(nx.s.id,nx.v.id)}" title="Bağlı videolar">🎬 ${vd}/${vs.length}</a>`:""}</span>
     <span class="st">${STG.map((s,k)=>`<button data-st="${id}:${k}" data-sec="${sc.id}" class="${t.s[k]?"on":""}" aria-pressed="${!!t.s[k]}" aria-label="${n}: ${STGN[k]}" title="${STGN[k]}">${s}</button>`).join("")}</span>
     <input type="number" inputmode="numeric" min="0" aria-label="${n}: çözülen soru" data-tq="${id}:q" data-sec="${sc.id}" value="${t.q||""}" placeholder="soru">
     <input type="number" inputmode="numeric" min="0" aria-label="${n}: doğru" data-tq="${id}:d" data-sec="${sc.id}" value="${t.d||""}" placeholder="doğru">
@@ -591,7 +594,7 @@ function chart(svg,t){const max=t==="AGS"?80:50,pts=DB.S.exams.filter(e=>e.t===t
 
 /* ---------- yönlendirme ---------- */
 function route(){const h=decodeURIComponent(location.hash.slice(1)||"bugun");const [p,q]=h.split("?");const a=p.split("/");return {v:a[0],a:a.slice(1),q:new URLSearchParams(q||"")}}
-const TAB={kaynak:"videolar",izle:"videolar",notlar:"videolar",tekrar:"videolar",test:"calis",yanlis:"yanlislar",not:"notlarim",paylas:"notlarim"};
+const TAB={kaynak:"videolar",izle:"videolar",notlar:"videolar",tekrar:"videolar",test:"calis",yanlis:"yanlislar",konu:"konular",karisik:"yanlislar",not:"notlarim",paylas:"notlarim"};
 function render(){
  TODAY=ymd(new Date());
  const r=route();
@@ -602,7 +605,7 @@ function render(){
  if(DB.mode==="fb"&&!DB.authKnown){curView="";v.innerHTML=`<p class="empty">Yükleniyor…</p>`;return}
  if(DB.mode==="fb"&&!DB.user){curView="";v.innerHTML=vLogin();return}
  if(!DB.ready){curView="";v.innerHTML=`<p class="empty">Yükleniyor…</p>`;return}
- v.innerHTML=r.v==="notlarim"?NT.vNotlarim():r.v==="not"?NT.vNot(r.a,r.q):r.v==="paylas"?NT.vPaylas():r.v==="calis"?ST.vCalis():r.v==="test"?ST.vTest(r.a):r.v==="yanlislar"?ST.vYanlislar(r.a):r.v==="yanlis"?ST.vYanlis(r.a,r.q):r.v==="videolar"?vVideolar():r.v==="kaynak"?vKaynak(r.a[0]):r.v==="izle"?vIzle(r.a[0],r.a[1]):r.v==="notlar"?vNotlar():r.v==="tekrar"?vTekrar()
+ v.innerHTML=r.v==="konu"?IN.vKonu(r.a[0]):r.v==="karisik"?IN.vKarisik(r.q):r.v==="rapor"?IN.vRapor(r.q):r.v==="notlarim"?NT.vNotlarim():r.v==="not"?NT.vNot(r.a,r.q):r.v==="paylas"?NT.vPaylas():r.v==="calis"?ST.vCalis():r.v==="test"?ST.vTest(r.a):r.v==="yanlislar"?ST.vYanlislar(r.a):r.v==="yanlis"?ST.vYanlis(r.a,r.q):r.v==="videolar"?vVideolar():r.v==="kaynak"?vKaynak(r.a[0]):r.v==="izle"?vIzle(r.a[0],r.a[1]):r.v==="notlar"?vNotlar():r.v==="tekrar"?vTekrar()
   :r.v==="konular"?vKonular():r.v==="denemeler"?vDeneme():r.v==="plan"?vPlan():r.v==="hafta"?vHafta(r.a):r.v==="ayarlar"?vAyarlar():vBugun();
  if(r.v==="hafta"&&!r.a.length&&!rendered.hafta){rendered.hafta=1;setTimeout(()=>document.querySelector(".wday.now")?.scrollIntoView({block:"start",behavior:"smooth"}),60)}
  if(r.v==="denemeler"){chart($("#c-AGS"),"AGS");chart($("#c-ÖABT"),"ÖABT")}
@@ -611,9 +614,10 @@ function render(){
  migrate();
  ST.afterRender(r.v);
  NT.afterNotes(r.v,r);
+ IN.afterInsight(r.v);
  chrome(r.v);
 }
-const TITLES={notlarim:["Notlarım","Ders ders, TYT / AYT ayrılmış notların"],not:["Notlarım","Not"],paylas:["Paylaşım","Nereye ekleyelim?"],calis:["Çalış","Pomodoro ve test çözme"],test:["Test","Dijital optik"],yanlislar:["Yanlış defteri","Yanlışlarını ders ders topla, zamanında tekrar et"],yanlis:["Yanlış defteri","Görsel ve kalemle not"],videolar:["Videolar","Kamplar ve izleme takibi"],kaynak:["Videolar","Kaynak"],izle:["Videolar","İzle"],notlar:["Video notları","İzlerken aldığın notlar"],tekrar:["Tekrar","Video tekrarları"],konular:["Konular","Konu takibi"],denemeler:["Denemeler","Deneme sonuçların"],plan:["Plan","Dönemler, tarihler ve haftalık şablon"],hafta:["Haftalık plan","Bu haftanın görevleri, gün gün"],ayarlar:["Ayarlar","Hesap, YouTube ve yedekler"]};
+const TITLES={konu:["Konu","Videolar, yanlışlar, notlar ve testler tek yerde"],karisik:["Karışık test","Yanlışlarından rastgele sorular"],rapor:["Haftalık rapor","Haftanın özeti"],notlarim:["Notlarım","Ders ders, TYT / AYT ayrılmış notların"],not:["Notlarım","Not"],paylas:["Paylaşım","Nereye ekleyelim?"],calis:["Çalış","Pomodoro ve test çözme"],test:["Test","Dijital optik"],yanlislar:["Yanlış defteri","Yanlışlarını ders ders topla, zamanında tekrar et"],yanlis:["Yanlış defteri","Görsel ve kalemle not"],videolar:["Videolar","Kamplar ve izleme takibi"],kaynak:["Videolar","Kaynak"],izle:["Videolar","İzle"],notlar:["Video notları","İzlerken aldığın notlar"],tekrar:["Tekrar","Video tekrarları"],konular:["Konular","Konu takibi"],denemeler:["Denemeler","Deneme sonuçların"],plan:["Plan","Dönemler, tarihler ve haftalık şablon"],hafta:["Haftalık plan","Bu haftanın görevleri, gün gün"],ayarlar:["Ayarlar","Hesap, YouTube ve yedekler"]};
 function chrome(v){
  const nm=(DB.user?.name||"").split(" ")[0];
  const [t,sub]=v==="bugun"||!TITLES[v]?[`Merhaba${nm?" "+esc(nm):""}! 👋`,"Planlı çalış, hedefine ulaş."]:TITLES[v];
@@ -626,7 +630,7 @@ function chrome(v){
 const rerender=()=>{const y=scrollY;render();scrollTo(0,y)};
 function scheduleRender(){
  if(curView==="izle"){updateSide();return}
- if(ST.liveView(curView)||NT.liveNotes(curView))return;
+ if(ST.liveView(curView)||NT.liveNotes(curView)||IN.liveInsight(curView))return;
  if(document.activeElement?.closest?.("#v")&&document.activeElement.matches("input,textarea,select")){pendingRender=true;return}
  rerender();
 }
@@ -752,6 +756,7 @@ setInterval(()=>{const t=ymd(new Date());if(t!==TODAY&&curView!=="izle"){if(sel=
 
 ST.initStudy({rerender,flash,tp,saveTopic,putSettings});
 NT.initNotes({rerender,flash});
+IN.initInsight({rerender,flash,tp,saveTopic,topicVids:t=>topicVids(t),izle,mins});
 /* ---------- başlat ---------- */
 render();
 if(firebaseConfig){initFirebase(firebaseConfig).catch(e=>{setSync("Firebase yüklenemedi");console.error(e);startLocal()})}

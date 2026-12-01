@@ -58,6 +58,7 @@ export function vNot(args,q){
  if(!isNew&&!n)return `<section class="band"><div class="wrap"><p>Not bulunamadı. <a href="#notlarim">Notlarım</a></p></div></section>`;
  const pend=ls.get(PEND);const fresh=pend&&Date.now()-pend.at<12*3600e3?pend:null;
  const meta=n?{...n}:{sec:fresh?.sec??null,lvl:fresh?.lvl||"",tid:fresh?.tid||"",title:fresh?.title||"",text:"",date:today()};
+ if(isNew&&q.get("tid")){const t=q.get("tid");meta.tid=t;meta.sec=(/^([a-z]+)/.exec(t)||[])[1]||meta.sec}
  N={id,isNew,meta,pages:[],removed:[],shared:isNew&&q.get("shared")==="1",fromPend:!!fresh};
  const m=meta;
  return `<section class="band"><div class="wrap stack" style="gap:16px">

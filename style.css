@@ -414,3 +414,23 @@ table th{color:var(--mut)}
 .chips button{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:7px 12px;min-height:38px;cursor:pointer;font:500 14px Inter,sans-serif}
 .chips button.on{background:var(--co);border-color:var(--co);color:#fff}
 .lvl.tsub{text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink);border-left:3px solid var(--co);padding-left:10px}
+
+/* Konu sayfası, karışık test, rapor */
+.dgrid>.p-plan,.dgrid>.p-set,.dgrid>.p-weak{grid-column:span 4}
+@media(max-width:1280px){.dgrid>.p-weak{grid-column:span 6}}
+@media(max-width:760px){.dgrid>.p-weak{grid-column:1/-1}}
+.tlink{color:inherit;text-decoration:none}.tlink:hover{color:var(--co);text-decoration:underline}
+.lvl.tsub a{color:inherit;text-decoration:none}.lvl.tsub a:hover{color:var(--co)}
+.kgrid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.kgrid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ks{display:grid;gap:6px;padding:16px}.ks b{font:700 26px "Space Grotesk",sans-serif}
+.klist{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.klist li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.klist a{color:var(--ink);text-decoration:none}.klist a:hover{color:var(--co)}
+.klist .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:600 11px "Space Grotesk",sans-serif;color:var(--mut)}
+.klist .ck.d{background:var(--co);border-color:var(--co);color:#fff}.klist .ck.p{border-color:var(--co)}
+.wbars{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;height:200px;align-items:end}
+.wbars div{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;height:100%;gap:4px}
+.wbars i{width:100%;max-width:48px;align-self:end;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--co),color-mix(in srgb,var(--co) 35%,var(--card2)))}
+.wbars i.now{background:linear-gradient(180deg,var(--ok),color-mix(in srgb,var(--ok) 35%,var(--card2)))}
+.rbanner{display:block;text-decoration:none;color:var(--ink);font-weight:600}

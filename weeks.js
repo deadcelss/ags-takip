@@ -60,7 +60,66 @@ export const WEEKS=[
     ["60 dk","Haftanın her konusu için tek sayfalık özet kartı hazırla"],
     ["","Haftanın toplam soru, doğru ve yanlış sayılarını gir; en çok zorlandığın 2 konuyu not et"],
     ["15 dk","2. haftanın konularına bak; gerisi dinlenme"]]}},
-  end:"Hafta sonunda soru hedeflerinin çoğuna ulaştıysan tempo doğru. Yarısının altında kaldıysan blokları kısaltırız; program sana uymalı."}
+  end:"Hafta sonunda soru hedeflerinin çoğuna ulaştıysan tempo doğru. Yarısının altında kaldıysan blokları kısaltırız; program sana uymalı."},
+ {id:"h2",n:"2. Hafta",a:"2026-12-08",b:"2026-12-13",
+  lead:"1. haftanın devamı: fizikte vektörler ve hareket, kimyada periyodik sistem, biyolojide organik bileşiklerin kalanı, eğitim bilimlerinde gelişim kuramları. Coğrafyaya başlıyorsun; Cumartesi ilk karma test var. Günde yaklaşık 7 saat: 30 dk arı tekrar + 5 blok.",
+  goals:[
+   ["Fizik","Vektörler; doğrusal hareket (konum, hız, ivme, grafikler)",100],
+   ["Kimya","Periyodik sistem ve periyodik özellikler; kimyasal bağlara giriş",60],
+   ["Biyoloji","Proteinler; enzimler ve vitaminler; nükleik asitler ve ATP",70],
+   ["Karma fen testi","1. ve 2. haftanın fen konuları, süreli",40],
+   ["Eğitim bilimleri","Bilişsel gelişim (Piaget, Vygotsky); psikososyal gelişim (Erikson)",45],
+   ["Tarih","İslamiyet öncesi Türk devletleri (2. bölüm) ve Türk kültür-medeniyeti",15],
+   ["Coğrafya","Türkiye'nin coğrafi konumu",15],
+   ["Mevzuat","1739: genel amaçlar ve temel ilkeler",10],
+   ["Sözel + sayısal","Her gün 15 paragraf + 15 matematik veya mantık",150]],
+  note:"Soru bankaların geldiyse bu haftadan itibaren soruları kitaplardan çöz; konunun testlerini sırayla bitir.",
+  prep:{t:"Haftaya başlarken",items:[
+   ["","1. haftadan kalan görev varsa Cumartesi Blok 4'e taşı"],
+   ["","Rapor sekmesinde 1. haftanın raporuna bak, en çok zorlandığın 2 konuyu not et"],
+   ["","Gelen soru bankalarını derslere göre ayır; Videolar sekmesinde bu haftanın videolarını sıraya koy"]]},
+  days:{
+   "2026-12-08":{t:"Fizik + bilişsel gelişim",items:[
+    [TK,"Arı tekrar: 1. haftanın fizik ve kimya özet kartları"],
+    [B1,"Fizik — vektörler: skaler ve vektörel büyüklükler, bileşke vektör, bileşenler (VİP Fizik)"],
+    [B2,"Fizik 40 soru + analiz"],
+    [B3,"Eğitim bilimleri — bilişsel gelişim: Piaget'nin temel kavramları ve evreleri (İndeks Akademi) + 15 soru"],
+    [B4,"Biyoloji — proteinler (Betül Biyoloji kampı) + 15 soru"],
+    [B5,"15 paragraf + 15 temel matematik"]]},
+   "2026-12-09":{t:"Kimya + Vygotsky",items:[
+    [TK,"Arı tekrar: dünkü fizik ve biyoloji notları"],
+    [B1,"Kimya — periyodik sistem: gruplar, periyotlar, periyodik özellikler (Sinan İhtiyaroğlu). Mol konusunun temeli burası; acele etme."],
+    [B2,"Kimya 40 soru; yanlışları Yanlış Defteri'ne"],
+    [B3,"Eğitim bilimleri — Piaget'nin devamı ve Vygotsky: yakınsak gelişim alanı, iskele kurma (İndeks Akademi) + 15 soru"],
+    [B4,"Fizik ek — vektörler 20 soru"],
+    [B5,"15 paragraf + 15 mantık"]]},
+   "2026-12-10":{t:"Biyoloji + coğrafya",items:[
+    [TK,"Arı tekrar: kimya notları"],
+    [B1,"Biyoloji — enzimler ve vitaminler (Betül Biyoloji kampı)"],
+    [B2,"Biyoloji 40 soru + analiz"],
+    [B3,"Coğrafya — Türkiye'nin coğrafi konumu: matematik ve özel konum + 15 soru"],
+    [B4,"Kimya ek — periyodik sistem 20 soru"],
+    [B5,"15 paragraf + 15 temel matematik"]]},
+   "2026-12-11":{t:"Fizik + tarih",items:[
+    [TK,"Arı tekrar: biyoloji notları + Salı'nın fiziği"],
+    [B1,"Fizik — doğrusal hareket: konum, yer değiştirme, hız, ivme ve hareket grafikleri (VİP Fizik)"],
+    [B2,"Fizik 40 soru + analiz"],
+    [B3,"Tarih — diğer İslamiyet öncesi Türk devletleri ve Türk kültür-medeniyeti: devlet yönetimi, kurultay, ordu + 15 soru"],
+    [B4,"Biyoloji — nükleik asitler (DNA, RNA) ve ATP + 15 soru"],
+    [B5,"15 paragraf + 15 mantık"]]},
+   "2026-12-12":{t:"Kimya + ilk karma test",items:[
+    [TK,"Arı tekrar: fizik ve tarih notları"],
+    [B1,"Kimya — kimyasal türler arası etkileşimler: iyonik ve kovalent bağa giriş"],
+    [B2,"Karma test: 1. ve 2. haftanın fen konularından 40 soru, 60 dakika, Çalış sekmesindeki test modunda + analiz"],
+    [B3,"Eğitim bilimleri — psikososyal gelişim: Erikson (45 dk) + Mevzuat — 1739 genel amaçlar ve temel ilkeler (45 dk) + 10 soru"],
+    [B4,"Yanlış Defteri: haftanın yanlışlarını yeniden çöz; 1. haftadan kalan görev varsa burada bitir"],
+    [B5,"15 paragraf + 15 temel matematik"]]},
+   "2026-12-13":{t:"Haftalık değerlendirme · yaklaşık 2 saat",items:[
+    ["45 dk","Yanlış Defteri'ni baştan oku"],
+    ["60 dk","Bu haftanın her konusu için tek sayfalık özet kartı hazırla"],
+    ["","Rapor sekmesine bak; karma testin netini ve en çok zorlandığın 2 konuyu not et"],
+    ["15 dk","3. haftayı planlamak için bana yaz; gerisi dinlenme"]]}},
+  end:"Karma testte bir dersin neti diğerlerinden belirgin düşükse 3. haftada o derse fazladan bir blok ekleriz."}
 ];
 
 // Bir günün plan görevleri (yoksa null)

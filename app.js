@@ -1,10 +1,11 @@
 import {firebaseConfig} from "./config.js";
 import {EX,SECS,topicName,STG,STGN,PH,KEYS,DEFAULT_SOURCES,SOURCES_V2} from "./data.js";
 import * as U from "./util.js";
-import {DB,DEV,INC,DEL,setHandlers,startLocal,initFirebase,login,logout,setState,setStateLater,replaceState,putSource,putProg,putNote,putSettings,putLive,sendCmd,newId,norm} from "./store.js?v=5";
-import * as ST from "./study.js?v=11";
-import * as NT from "./notes.js?v=3";
-import * as IN from "./insight.js?v=1";
+import {DB,DEV,INC,DEL,setHandlers,startLocal,initFirebase,login,logout,setState,setStateLater,replaceState,putSource,putProg,putNote,putSettings,putLive,sendCmd,newId,norm} from "./store.js?v=6";
+import * as ST from "./study.js?v=12";
+import * as NT from "./notes.js?v=4";
+import * as IN from "./insight.js?v=2";
+import * as EXT from "./extra.js?v=1";
 import * as YT from "./yt.js";
 import {WEEKS,dayPlan,currentWeek} from "./weeks.js?v=2";
 const {esc,pad,ymd,parse,addD,diff,MON,WD,wdi,fmt,nf,fmtT,fmtDur,TYPES}=U;
@@ -23,8 +24,8 @@ const rate=()=>+DB.SET.rate||1;
 const srcList=()=>Object.values(DB.SRC).sort((a,b)=>(a.o||99)-(b.o||99)||String(a.label).localeCompare(b.label,"tr"));
 const findV=(sid,vid)=>(DB.SRC[sid]?.videos||[]).find(v=>v.id===vid);
 const srcOf=vid=>srcList().find(s=>(s.videos||[]).some(v=>v.id===vid));
-const tp=id=>{const t=DB.S.topics[id];return t?{s:(t.s||[0,0,0,0]).slice(),q:+t.q||0,d:+t.d||0,w:+t.w||0}:{s:[0,0,0,0],q:0,d:0,w:0}};
-const saveTopic=(id,t)=>setState({["topics."+id]:t});
+const tp=id=>{const t=DB.S.topics[id];return t?{...t,s:(t.s||[0,0,0,0]).slice(),q:+t.q||0,d:+t.d||0,w:+t.w||0}:{s:[0,0,0,0],q:0,d:0,w:0}};
+const saveTopic=(id,t)=>setState({["topics."+id]:EXT.stampTopic(id,t)});
 const tProg=id=>{const t=DB.S.topics[id];return t&&t.s?t.s.reduce((a,b)=>a+(+b||0),0)/4:0};
 const sProg=sec=>sec.t.reduce((a,_,i)=>a+tProg(sec.id+i),0)/sec.t.length;
 const xProg=ex=>ex.secs.reduce((a,s)=>a+s.q*sProg(s),0)/ex.total;
@@ -168,6 +169,7 @@ function vBugun(){
  return `<section class="band dash"><div class="wrap stack" style="gap:20px">
   <div id="livebox">${liveHTML()}</div>
   ${IN.reportBanner()}
+  ${EXT.dueStrip(ST.dueWrongs().length)}
   ${dash()}
   <div class="dgrid">
    <div class="panel p-today">${panelHead("cal","pu","Bugün","",`<span class="small mut ml">${dstr}</span>`)}
@@ -467,6 +469,7 @@ function vTekrar(){
 function vKonular(){
  const x=EX.find(e=>e.id===curEx);
  return `<section class="band"><div class="wrap">
+  ${EXT.topicReviewCard()}
   <div class="seg">${EX.map(e=>`<button data-ex="${e.id}" class="${e.id===curEx?"on":""}">${e.name}</button>`).join("")}</div>
   <div class="card" style="margin-bottom:24px"><div class="xh"><span>${x.name} · ${x.total} soru</span><b id="xp">${pc(xProg(x))}</b></div><div class="bar"><i id="xb" style="width:${pc(xProg(x))}"></i></div>
   <p class="small mut" style="margin:10px 0 0">${STG.map((s,i)=>`<b>${s}</b> ${STGN[i]}`).join(" · ")}. Bir konunun ana kaynak videolarının hepsini bitirince <b>K</b>, tekrar kaynağınınkileri bitirince <b>T1</b> kendiliğinden işaretlenir. ★ önemli konu.</p></div>
@@ -486,21 +489,15 @@ function vKonular(){
 /* ---------- Denemeler / Plan ---------- */
 function vDeneme(){
  const list=DB.S.exams.slice().sort((a,b)=>a.d<b.d?1:-1);
- return `<section class="band"><div class="wrap">
-  <form class="card exform" data-form="exam">
-   <label class="f">Tarih<input type="date" id="ed" value="${TODAY}" required></label>
-   <label class="f">Sınav<select id="et"><option value="AGS">AGS (80)</option><option value="ÖABT">ÖABT (50)</option></select></label>
-   <label class="f wide">Yayın / deneme adı<input type="text" id="en" placeholder="ör. 3. genel deneme"></label>
-   <label class="f">Doğru<input type="number" inputmode="numeric" min="0" id="eD" required></label>
-   <label class="f">Yanlış<input type="number" inputmode="numeric" min="0" id="eY" value="0"></label>
-   <div class="wide row"><button class="btn" type="submit">Denemeyi ekle</button><span class="msg" id="emsg"></span></div>
-  </form>
-  <div class="charts">
+ return `<section class="band"><div class="wrap stack" style="gap:20px">
+  ${EXT.examForm()}
+  <div class="charts" style="margin:0">
    <div><h3>AGS net</h3><div class="fig"><svg id="c-AGS" role="img" aria-label="AGS deneme netleri"></svg></div></div>
    <div><h3>ÖABT net</h3><div class="fig"><svg id="c-ÖABT" role="img" aria-label="ÖABT deneme netleri"></svg></div></div>
   </div>
-  ${list.length?`<div class="scroll"><table><thead><tr><th>Tarih</th><th>Sınav</th><th>Deneme</th><th class="n">D</th><th class="n">Y</th><th class="n">B</th><th class="n">Net</th><th></th></tr></thead><tbody>
-   ${list.map(e=>{const tot=e.t==="AGS"?80:50;return `<tr><td style="white-space:nowrap">${fmt(e.d)}</td><td>${e.t}</td><td>${esc(e.name)||"–"}</td><td class="n">${e.D}</td><td class="n">${e.Y}</td><td class="n">${Math.max(0,tot-e.D-e.Y)}</td><td class="n"><b>${nf(net(e))}</b></td><td class="n"><button class="wk" data-del="${esc(e.id)}">Sil</button></td></tr>`}).join("")}
+  ${EXT.examAnalysis()}
+  ${list.length?`<div class="card scroll"><table><thead><tr><th>Tarih</th><th>Sınav</th><th>Deneme</th><th class="n">D</th><th class="n">Y</th><th class="n">B</th><th class="n">Net</th><th></th></tr></thead><tbody>
+   ${list.map(e=>{const tot=e.t==="AGS"?80:50;return `<tr><td style="white-space:nowrap">${fmt(e.d)}</td><td>${e.t}</td><td>${esc(e.name)||"–"}${e.by?` <span class="tag">ders ders</span>`:""}</td><td class="n">${e.D}</td><td class="n">${e.Y}</td><td class="n">${Math.max(0,tot-e.D-e.Y)}</td><td class="n"><b>${nf(net(e))}</b></td><td class="n" style="white-space:nowrap">${EXT.examEditBtn(e)} <button class="wk" data-del="${esc(e.id)}">Sil</button></td></tr>`}).join("")}
   </tbody></table></div>`:`<p class="mut">Henüz deneme eklemedin. Net = doğru − yanlış ÷ 4.</p>`}
  </div></section>`}
 function vPlan(){
@@ -594,7 +591,7 @@ function chart(svg,t){const max=t==="AGS"?80:50,pts=DB.S.exams.filter(e=>e.t===t
 
 /* ---------- yönlendirme ---------- */
 function route(){const h=decodeURIComponent(location.hash.slice(1)||"bugun");const [p,q]=h.split("?");const a=p.split("/");return {v:a[0],a:a.slice(1),q:new URLSearchParams(q||"")}}
-const TAB={kaynak:"videolar",izle:"videolar",notlar:"videolar",tekrar:"videolar",test:"calis",yanlis:"yanlislar",konu:"konular",karisik:"yanlislar",not:"notlarim",paylas:"notlarim"};
+const TAB={kaynak:"videolar",izle:"videolar",notlar:"videolar",tekrar:"videolar",test:"calis",yanlis:"yanlislar",konu:"konular",karisik:"yanlislar",kart:"kartlar",not:"notlarim",paylas:"notlarim"};
 function render(){
  TODAY=ymd(new Date());
  const r=route();
@@ -605,7 +602,7 @@ function render(){
  if(DB.mode==="fb"&&!DB.authKnown){curView="";v.innerHTML=`<p class="empty">Yükleniyor…</p>`;return}
  if(DB.mode==="fb"&&!DB.user){curView="";v.innerHTML=vLogin();return}
  if(!DB.ready){curView="";v.innerHTML=`<p class="empty">Yükleniyor…</p>`;return}
- v.innerHTML=r.v==="konu"?IN.vKonu(r.a[0]):r.v==="karisik"?IN.vKarisik(r.q):r.v==="rapor"?IN.vRapor(r.q):r.v==="notlarim"?NT.vNotlarim():r.v==="not"?NT.vNot(r.a,r.q):r.v==="paylas"?NT.vPaylas():r.v==="calis"?ST.vCalis():r.v==="test"?ST.vTest(r.a):r.v==="yanlislar"?ST.vYanlislar(r.a):r.v==="yanlis"?ST.vYanlis(r.a,r.q):r.v==="videolar"?vVideolar():r.v==="kaynak"?vKaynak(r.a[0]):r.v==="izle"?vIzle(r.a[0],r.a[1]):r.v==="notlar"?vNotlar():r.v==="tekrar"?vTekrar()
+ v.innerHTML=r.v==="kartlar"?EXT.vKartlar(r.a,r.q):r.v==="kart"?EXT.vKart(r.a,r.q):r.v==="konu"?IN.vKonu(r.a[0]):r.v==="karisik"?IN.vKarisik(r.q):r.v==="rapor"?IN.vRapor(r.q):r.v==="notlarim"?NT.vNotlarim():r.v==="not"?NT.vNot(r.a,r.q):r.v==="paylas"?NT.vPaylas():r.v==="calis"?ST.vCalis():r.v==="test"?ST.vTest(r.a):r.v==="yanlislar"?ST.vYanlislar(r.a):r.v==="yanlis"?ST.vYanlis(r.a,r.q):r.v==="videolar"?vVideolar():r.v==="kaynak"?vKaynak(r.a[0]):r.v==="izle"?vIzle(r.a[0],r.a[1]):r.v==="notlar"?vNotlar():r.v==="tekrar"?vTekrar()
   :r.v==="konular"?vKonular():r.v==="denemeler"?vDeneme():r.v==="plan"?vPlan():r.v==="hafta"?vHafta(r.a):r.v==="ayarlar"?vAyarlar():vBugun();
  if(r.v==="hafta"&&!r.a.length&&!rendered.hafta){rendered.hafta=1;setTimeout(()=>document.querySelector(".wday.now")?.scrollIntoView({block:"start",behavior:"smooth"}),60)}
  if(r.v==="denemeler"){chart($("#c-AGS"),"AGS");chart($("#c-ÖABT"),"ÖABT")}
@@ -615,9 +612,10 @@ function render(){
  ST.afterRender(r.v);
  NT.afterNotes(r.v,r);
  IN.afterInsight(r.v);
+ EXT.migrateExtra();
  chrome(r.v);
 }
-const TITLES={konu:["Konu","Videolar, yanlışlar, notlar ve testler tek yerde"],karisik:["Karışık test","Yanlışlarından rastgele sorular"],rapor:["Haftalık rapor","Haftanın özeti"],notlarim:["Notlarım","Ders ders, TYT / AYT ayrılmış notların"],not:["Notlarım","Not"],paylas:["Paylaşım","Nereye ekleyelim?"],calis:["Çalış","Pomodoro ve test çözme"],test:["Test","Dijital optik"],yanlislar:["Yanlış defteri","Yanlışlarını ders ders topla, zamanında tekrar et"],yanlis:["Yanlış defteri","Görsel ve kalemle not"],videolar:["Videolar","Kamplar ve izleme takibi"],kaynak:["Videolar","Kaynak"],izle:["Videolar","İzle"],notlar:["Video notları","İzlerken aldığın notlar"],tekrar:["Tekrar","Video tekrarları"],konular:["Konular","Konu takibi"],denemeler:["Denemeler","Deneme sonuçların"],plan:["Plan","Dönemler, tarihler ve haftalık şablon"],hafta:["Haftalık plan","Bu haftanın görevleri, gün gün"],ayarlar:["Ayarlar","Hesap, YouTube ve yedekler"]};
+const TITLES={kartlar:["Kartlar","Hap bilgi kartları, aralıklı tekrarla"],kart:["Kartlar","Kart"],konu:["Konu","Videolar, yanlışlar, notlar ve testler tek yerde"],karisik:["Karışık test","Yanlışlarından rastgele sorular"],rapor:["Haftalık rapor","Haftanın özeti"],notlarim:["Notlarım","Ders ders, TYT / AYT ayrılmış notların"],not:["Notlarım","Not"],paylas:["Paylaşım","Nereye ekleyelim?"],calis:["Çalış","Pomodoro ve test çözme"],test:["Test","Dijital optik"],yanlislar:["Yanlış defteri","Yanlışlarını ders ders topla, zamanında tekrar et"],yanlis:["Yanlış defteri","Görsel ve kalemle not"],videolar:["Videolar","Kamplar ve izleme takibi"],kaynak:["Videolar","Kaynak"],izle:["Videolar","İzle"],notlar:["Video notları","İzlerken aldığın notlar"],tekrar:["Tekrar","Video tekrarları"],konular:["Konular","Konu takibi"],denemeler:["Denemeler","Deneme sonuçların"],plan:["Plan","Dönemler, tarihler ve haftalık şablon"],hafta:["Haftalık plan","Bu haftanın görevleri, gün gün"],ayarlar:["Ayarlar","Hesap, YouTube ve yedekler"]};
 function chrome(v){
  const nm=(DB.user?.name||"").split(" ")[0];
  const [t,sub]=v==="bugun"||!TITLES[v]?[`Merhaba${nm?" "+esc(nm):""}! 👋`,"Planlı çalış, hedefine ulaş."]:TITLES[v];
@@ -630,7 +628,7 @@ function chrome(v){
 const rerender=()=>{const y=scrollY;render();scrollTo(0,y)};
 function scheduleRender(){
  if(curView==="izle"){updateSide();return}
- if(ST.liveView(curView)||NT.liveNotes(curView)||IN.liveInsight(curView))return;
+ if(ST.liveView(curView)||NT.liveNotes(curView)||IN.liveInsight(curView)||EXT.liveExtra(curView))return;
  if(document.activeElement?.closest?.("#v")&&document.activeElement.matches("input,textarea,select")){pendingRender=true;return}
  rerender();
 }
@@ -756,6 +754,7 @@ setInterval(()=>{const t=ymd(new Date());if(t!==TODAY&&curView!=="izle"){if(sel=
 
 ST.initStudy({rerender,flash,tp,saveTopic,putSettings});
 NT.initNotes({rerender,flash});
+EXT.initExtra({rerender,flash,tp,saveTopic});
 IN.initInsight({rerender,flash,tp,saveTopic,topicVids:t=>topicVids(t),izle,mins});
 /* ---------- başlat ---------- */
 render();

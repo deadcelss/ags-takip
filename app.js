@@ -7,7 +7,7 @@ import * as NT from "./notes.js?v=4";
 import * as IN from "./insight.js?v=2";
 import * as EXT from "./extra.js?v=1";
 import * as YT from "./yt.js";
-import {WEEKS,dayPlan,currentWeek} from "./weeks.js?v=2";
+import {WEEKS,dayPlan,currentWeek} from "./weeks.js?v=3";
 const {esc,pad,ymd,parse,addD,diff,MON,WD,wdi,fmt,nf,fmtT,fmtDur,TYPES}=U;
 
 let TODAY=ymd(new Date());

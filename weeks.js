@@ -119,7 +119,72 @@ export const WEEKS=[
     ["60 dk","Bu haftanın her konusu için tek sayfalık özet kartı hazırla"],
     ["","Rapor sekmesine bak; karma testin netini ve en çok zorlandığın 2 konuyu not et"],
     ["15 dk","3. haftayı planlamak için bana yaz; gerisi dinlenme"]]}},
-  end:"Karma testte bir dersin neti diğerlerinden belirgin düşükse 3. haftada o derse fazladan bir blok ekleriz."}
+  end:"Karma testte bir dersin neti diğerlerinden belirgin düşükse 3. haftada o derse fazladan bir blok ekleriz."},
+ {id:"h3",n:"3. Hafta",a:"2026-12-14",b:"2026-12-20",
+  lead:"Yetişme haftası: biyolojide 5, AGS'de 6 konu geride; fizik ve kimya planla aynı yerde. Bu yüzden fizik ve kimyada yeni konu az, geride kalan dersler (biyoloji ve AGS) günün ilk bloklarında; fizik ve kimya öğleden sonra. Günde yaklaşık 7 saat: 30 dk arı tekrar + 5 blok.",
+  goals:[
+   ["Biyoloji","Karbonhidratlar, yağlar, proteinler, enzimler, vitaminler, nükleik asitler, ATP",130],
+   ["Fizik","Doğrusal hareket ve grafikler; Newton'un hareket yasalarına giriş",90],
+   ["Kimya","Periyodik sistem \"konunun özü\" tekrarı; iyonik ve kovalent bağ",80],
+   ["Eğitim bilimleri","Piaget, Vygotsky, Erikson",45],
+   ["Tarih","İslamiyet öncesi Türk devletleri, 1. ve 2. bölüm",25],
+   ["Coğrafya","Türkiye'nin coğrafi konumu",15],
+   ["Mevzuat","1739: genel amaçlar ve temel ilkeler",10],
+   ["Karma test","Fen 40 + AGS 30",70],
+   ["Sözel + sayısal","6 gün × 15 paragraf + 15 matematik veya mantık",180]],
+  note:"Geride kalan görevlerin neredeyse hepsi günün son bloklarındaydı; bu hafta geride kalan dersler sabaha alındı. 1. ve 2. haftanın işaretlenmemiş görevleri bu haftanın içine taşındı.",
+  prep:{t:"Haftaya başlarken",items:[
+   ["","Videolar sekmesinde bu haftanın biyoloji (Betül Biyoloji) ve eğitim bilimleri (İndeks Akademi) videolarını sıraya koy"],
+   ["","Soru bankasında biyoloji organik bileşikler testlerini işaretle"]]},
+  days:{
+   "2026-12-14":{t:"Biyoloji + Piaget",items:[
+    [TK,"Arı tekrar: periyodik sistem özet kartı"],
+    [B1,"Biyoloji — karbonhidratlar ve yağlar (Betül Biyoloji) + 20 soru"],
+    [B2,"Eğitim bilimleri — Piaget: temel kavramlar ve evreler (İndeks Akademi) + 15 soru"],
+    [B3,"Fizik — doğrusal hareket 1: konum, yer değiştirme, hız, ivme (VİP Fizik) + 20 soru"],
+    [B4,"Kimya — periyodik sistem \"konunun özü\" tekrar videosu + 20 soru"],
+    [B5,"15 paragraf + 15 temel matematik"]]},
+   "2026-12-15":{t:"Biyoloji + Vygotsky + tarih",items:[
+    [TK,"Arı tekrar: dünkü biyoloji ve Piaget notları"],
+    [B1,"Biyoloji — proteinler + 20 soru"],
+    [B2,"Eğitim bilimleri — Piaget'nin devamı ve Vygotsky: yakınsak gelişim alanı, iskele kurma + 15 soru"],
+    [B3,"Fizik — doğrusal hareket 2: hareket grafikleri + 30 soru"],
+    [B4,"Tarih — İslamiyet öncesi Türk devletleri 1: Asya Hun, Kök Türkler, Uygurlar + 10 soru"],
+    [B5,"15 paragraf + 15 mantık"]]},
+   "2026-12-16":{t:"Biyoloji + Erikson + kimya",items:[
+    [TK,"Arı tekrar: fizik ve Vygotsky notları"],
+    [B1,"Biyoloji — enzimler + 20 soru"],
+    [B2,"Eğitim bilimleri — psikososyal gelişim: Erikson + 15 soru"],
+    [B3,"Kimya — kimyasal türler arası etkileşimler: iyonik bağ (Sinan İhtiyaroğlu) + 20 soru"],
+    [B4,"Fizik ek — doğrusal hareket grafikleri 20 soru"],
+    [B5,"15 paragraf + 15 temel matematik"]]},
+   "2026-12-17":{t:"Biyoloji + tarih + coğrafya",items:[
+    [TK,"Arı tekrar: kimya ve Erikson notları"],
+    [B1,"Biyoloji — vitaminler ve nükleik asitlere giriş (DNA, RNA) + 20 soru"],
+    [B2,"Tarih — İslamiyet öncesi Türk devletleri 2: diğer devletler ve Türk kültür-medeniyeti + 15 soru"],
+    [B3,"Kimya — kovalent bağ + 20 soru"],
+    [B4,"Coğrafya — Türkiye'nin coğrafi konumu: matematik ve özel konum + 15 soru"],
+    [B5,"15 paragraf + 15 mantık"]]},
+   "2026-12-18":{t:"Biyoloji + mevzuat + Newton'a giriş",items:[
+    [TK,"Arı tekrar: haftanın biyoloji notları + tarih"],
+    [B1,"Biyoloji — nükleik asitlerin devamı ve ATP + 20 soru"],
+    [B2,"Mevzuat — 1739: genel amaçlar ve temel ilkeler + 10 soru; kalan sürede eğitim bilimleri tekrarı"],
+    [B3,"Fizik — kuvvet ve hareket: Newton'un hareket yasalarına giriş (VİP Fizik) + 20 soru"],
+    [B4,"Kimya ek — bağlar 20 soru"],
+    [B5,"15 paragraf + 15 temel matematik"]]},
+   "2026-12-19":{t:"Karma testler + tampon",items:[
+    [TK,"Arı tekrar: fizik ve mevzuat notları"],
+    [B1,"Karma fen testi: 3 haftanın fen konularından 40 soru, 60 dakika, test modunda + analiz"],
+    [B2,"Biyoloji karma: organik bileşiklerden 30 soru + analiz"],
+    [B3,"AGS karma: gelişim, tarih ve coğrafyadan 30 soru + analiz"],
+    [B4,"Tampon: hafta içinden kalan görevi burada bitir; kalan yoksa Yanlış Defteri"],
+    [B5,"15 paragraf + 15 mantık"]]},
+   "2026-12-20":{t:"Haftalık değerlendirme · yaklaşık 2 saat",items:[
+    ["45 dk","Yanlış Defteri'ni baştan oku"],
+    ["60 dk","Bu haftanın her konusu için tek sayfalık özet kartı hazırla"],
+    ["","Rapor sekmesine bak; karma testlerin netini not et"],
+    ["15 dk","4. haftayı planlamak için bana yaz; gerisi dinlenme"]]}},
+  end:"Bu haftada da birkaç görev kalırsa sorun 7 saatlik tempoda olabilir; o zaman 4. haftada günü 5,5–6 saate indirip tampon bloğu her güne yayarız."}
 ];
 
 // Bir günün plan görevleri (yoksa null)
